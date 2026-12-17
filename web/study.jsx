@@ -1,0 +1,595 @@
+import React, { useState, useRef } from "react";
+import {
+  ArrowRight,
+  ArrowLeftRight,
+  CheckCircle2,
+  ClipboardList,
+  Coffee,
+  Download,
+  Eye,
+  Headphones,
+  ShieldCheck,
+  Timer,
+  ChartNoAxesColumn,
+  Tag,
+  Upload,
+  ChevronRight,
+} from "lucide-react";
+
+const percent = (n) => (100 * n).toFixed(2) + "%";
+
+export function Basket({ basket, edit }) {
+  if (!basket || !edit) return null;
+  return (
+    <div className="after">
+      <div className="between">
+        <strong>If confirmed</strong>
+        <small>{basket.total} drinks total</small>
+      </div>
+      {basket.items.map((item, i) => (
+        <div className={edit.line === "AB"[i] ? "changed" : ""} key={i}>
+          <b>{"AB"[i]}</b>
+          {item}
+          <small>{edit.line === "AB"[i] ? "Proposed" : "Kept"}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Restore({ send, fail }) {
+  const file = useRef();
+  return (
+    <>
+      <input
+        ref={file}
+        hidden
+        type="file"
+        accept=".json"
+        aria-label="Listening checkpoint"
+        onChange={async (e) => {
+          const f = e.target.files[0];
+          e.target.value = "";
+          if (!f) return;
+          try {
+            if (f.size > 100000) throw Error();
+            const checkpoint = JSON.parse(await f.text());
+            if (!Array.isArray(checkpoint?.answers)) throw Error();
+            send("review", { checkpoint });
+          } catch {
+            fail(
+              "Choose a listening checkpoint JSON downloaded from this app.",
+            );
+          }
+        }}
+      />
+      <button className="link" onClick={() => file.current.click()}>
+        <Upload />
+        Resume from file
+      </button>
+    </>
+  );
+}
+
+// Ambient art derived from the two amplitude envelopes. No label or model data.
+const SoundField = React.memo(function SoundField({ peaks, side }) {
+  const palette = side
+    ? ["#9580ba", "#aaa7e8", "#b6d9ef"]
+    : ["#f5a486", "#f1afbc", "#b998d1"];
+  // Group neighboring samples into a low-resolution equalizer.
+  return (
+    <svg
+      className={"soundField field" + side}
+      viewBox="0 0 400 160"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 50 }, (_, i) => {
+        const height = Math.round(
+          Math.max(...peaks.slice(i * 3, i * 3 + 3)) * 9,
+        );
+        return Array.from({ length: height * 2 + 1 }, (_, j) => {
+          const y = j - height;
+          return (
+            <rect
+              key={i + "-" + j}
+              width="5.8"
+              height="5.8"
+              rx=".9"
+              x={8 * i}
+              y={77 + 8 * y}
+              fill={palette[Math.floor((i * 3) / 50)]}
+              opacity={
+                (0.18 + 0.5 * Math.pow(Math.sin(i * 13 + y * 31), 2)) *
+                (1 - Math.abs(y) / 13)
+              }
+            />
+          );
+        });
+      })}
+    </svg>
+  );
+});
+
+export function Demo({ d, send, navigate, Player, fail }) {
+  const [alternate, change] = useState(false);
+  const [heard, mark] = useState([false, false]);
+  const key = alternate ? "A" : "B",
+    demo = d.demo,
+    shown = demo.revealed;
+  const previous = demo.takes[0].carts?.[key];
+  const takes = demo.takes;
+  const ready =
+    d.reports["New voices"]?.rows.filter((r) => r.scores).length === 20;
+  return (
+    <div className="story">
+      <div className="listenIntro">
+        {takes.map((t, i) => (
+          <SoundField key={t.clip} side={i} peaks={t.peaks} />
+        ))}
+        <div className="eyebrow">
+          <span className="halo" />
+          Hume Audio Decisions
+        </div>
+        <h1>Which detail would you check?</h1>
+        <p>
+          Listen to both readings. Would you ask the caller the same question
+          twice?
+        </p>
+      </div>
+      <section className="scene">
+        <div className="ticket">
+          <h3>
+            <Coffee />
+            Current order
+          </h3>
+          {d.carts[key].map((line, i) => (
+            <div className="orderLine" key={i}>
+              <b>{"AB"[i]}</b>
+              <span>{line}</span>
+            </div>
+          ))}
+          {shown ? (
+            <button className="link" onClick={() => change(!alternate)}>
+              <ArrowLeftRight />
+              {alternate ? "Restore original cart" : "Change only the cart"}
+            </button>
+          ) : (
+            <small>
+              <ShieldCheck />
+              Read-only cart
+            </small>
+          )}
+        </div>
+        <div className="quote">
+          <div className="eyebrow">What the caller said</div>
+          <blockquote>“{demo.text}”</blockquote>
+          <small>Same transcript · One synthetic voice</small>
+        </div>
+      </section>
+      <div className="grid twins">
+        {takes.map((take, i) => {
+          const res = take.carts?.[key],
+            focus = take.scores?.focus,
+            word =
+              focus &&
+              Object.keys(focus).sort((a, b) => focus[b] - focus[a])[0],
+            edit = res?.decision.edit;
+          return (
+            <section key={take.clip} className="take">
+              <div className="between">
+                <h2>
+                  <Headphones />
+                  Reading {i + 1}
+                </h2>
+                <small>
+                  {shown ? (
+                    "Saved Hume response · " + take.clip
+                  ) : heard[i] ? (
+                    <span className="listened">
+                      <CheckCircle2 />
+                      Played
+                    </span>
+                  ) : (
+                    take.duration.toFixed(1) + " seconds"
+                  )}
+                </small>
+              </div>
+              <Player
+                d={take}
+                label={"reading " + (i + 1)}
+                onEnd={() => mark((prev) => prev.map((v, j) => v || i === j))}
+              />
+              {shown && (
+                <div className="takeout">
+                  <div className="signal">
+                    <span>Strongest word</span>
+                    <b>“{word}”</b>
+                    <strong>{percent(focus[word])}</strong>
+                  </div>
+                  <div className="focusRail">
+                    <i style={{ width: percent(focus[word]) }} />
+                  </div>
+                  <h2>
+                    {edit
+                      ? edit.field === "product"
+                        ? "Check the drink"
+                        : "Check the size"
+                      : "Ask for clarification"}
+                  </h2>
+                  <p className="ask">“{res.spoken}”</p>
+                  {edit ? (
+                    <Basket basket={res.basket} edit={edit} />
+                  ) : (
+                    <div className="noEdit">
+                      {res.decision.reason} The scores stay the same.
+                    </div>
+                  )}
+                  <details>
+                    <summary>Why this question?</summary>
+                    <p>{res.decision.reason}</p>
+                    {edit && (
+                      <p>Original policy wording · “{res.decision.prompt}”</p>
+                    )}
+                    <p>
+                      Correction {percent(take.scores.repair)} · Question{" "}
+                      {percent(take.scores.query)} · Hesitation{" "}
+                      {percent(take.scores.hesitate)} · Clarity{" "}
+                      {percent(take.scores.clear)}
+                    </p>
+                    <small>
+                      {res.decision.rule} · Run {take.run}
+                    </small>
+                  </details>
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </div>
+      {!shown ? (
+        <div className="revealRow">
+          <button className="primary" onClick={() => send("reveal-demo")}>
+            <Eye />
+            Reveal both decisions
+          </button>
+          <small aria-live="polite">
+            {heard.every(Boolean)
+              ? "Both played. Revealing marks both clips as seen."
+              : "Uses saved Hume responses. Revealing marks both clips as seen."}
+          </small>
+        </div>
+      ) : (
+        <>
+          <section className="contrast">
+            <h3>
+              <ClipboardList />
+              Text alone asks the same question twice
+            </h3>
+            <p className="ask">
+              “
+              {alternate
+                ? previous.text
+                : "Would you like to switch the coffees to tea, or make the small teas large?"}
+              ”
+            </p>
+            {!alternate && (
+              <details>
+                <summary>Compare the original wording</summary>
+                <p>
+                  The demo shortens both policies’ prompts for callers. The
+                  benchmark scores the proposed action and edit. Its original
+                  text prompt was “{previous.text}”
+                </p>
+              </details>
+            )}
+            <p>
+              {alternate
+                ? "Two fields would have to change on either line. The cart rules override the word scores."
+                : "Both proposed baskets contain four drinks. If the caller meant only two drinks in total, neither edit is sufficient. Confirm the complete order before making any change."}
+            </p>
+          </section>
+          <section className="nextStep between">
+            <div>
+              <h2>How often did this work?</h2>
+              <p>
+                This is the only complete win in six correction pairs. See the
+                misses, compare policies and test a response deadline.
+              </p>
+            </div>
+            <button
+              className="primary"
+              onClick={() => {
+                if (d.experiment && !ready) {
+                  send("experiment", { focus: 0.6, lead: 0.3 });
+                  return;
+                }
+                if (!ready) send("holdout");
+                navigate(2);
+              }}
+            >
+              {ready
+                ? d.experiment
+                  ? "View experiment"
+                  : "View agreement"
+                : d.experiment
+                  ? "Restore P2 before revealing"
+                  : "Reveal all 20 results"}
+              <ArrowRight />
+            </button>
+          </section>
+        </>
+      )}
+      <div className="reviewInvitation between">
+        <div>
+          <h3>
+            <Tag />
+            Want to judge the clips yourself?
+          </h3>
+          <p>
+            Review 20 short clips in about 10–15 minutes. Scores stay hidden
+            until you finish.
+          </p>
+        </div>
+        <div className="studyActions">
+          <button className="outline" onClick={() => send("review")}>
+            Start listening review <ChevronRight />
+          </button>
+          <Restore send={send} fail={fail} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Guided({ d, send, Player, Form, download, fail }) {
+  const { count, total, checkpoint } = d.guided,
+    complete = count === total;
+  const [heard, mark] = useState("");
+  const backup = () =>
+    download(
+      "listening-progress-" + count + ".json",
+      JSON.stringify(checkpoint, null, 2),
+      "application/json",
+    );
+  return (
+    <div className="story guided">
+      <div className="introRow between">
+        <div>
+          <div className="eyebrow">
+            <span className="halo" />
+            Independent listening review
+          </div>
+          <h1>
+            {complete ? "Your judgments are locked" : "What do you hear?"}
+          </h1>
+          <p>
+            {count} of {total} saved in this session · Scores hidden · No API
+            calls
+          </p>
+        </div>
+        <div className="studyActions">
+          <button className="outline" disabled={!count} onClick={backup}>
+            <Download />
+            Save progress
+          </button>
+          {!count && <Restore send={send} fail={fail} />}
+        </div>
+      </div>
+      <progress max={total} value={count} aria-label="Review progress" />
+      {complete ? (
+        <section className="finished">
+          <CheckCircle2 size={36} />
+          <h2>All {total} recordings reviewed</h2>
+          <p>
+            Save a checkpoint first. Compare your original answers with the
+            archived results, then download the table from Agreement. Familiar
+            examples are counted separately.
+          </p>
+          <button className="primary" onClick={() => send("review-finish")}>
+            Compare with Hume <ArrowRight />
+          </button>
+        </section>
+      ) : (
+        <div className="grid work">
+          <div className="stack">
+            <section>
+              <div className="between">
+                <h2>
+                  <Headphones />
+                  Recording {count + 1}
+                </h2>
+                <small>Clip {d.clip}</small>
+              </div>
+              <Player key={d.snapshot} d={d} onEnd={() => mark(d.snapshot)} />
+              <p className="transcript">“{d.inputs.text}”</p>
+              <h3>What the agent just asked</h3>
+              <p>“{d.prior}”</p>
+              <div className="cart">
+                {d.carts[d.inputs.cart].map((v, i) => (
+                  <div key={i}>
+                    <div>
+                      <small>Line {"AB"[i]}</small>
+                      <strong>{v}</strong>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="glossary">
+              <details>
+                <summary>What each option means</summary>
+                <p>
+                  <strong>Repeat</strong> · Ask the caller to say it again if it
+                  was hard to hear.
+                </p>
+                <p>
+                  <strong>Clarify</strong> · Ask which change they mean.
+                </p>
+                <p>
+                  <strong>Verify</strong> · Read back the existing order.
+                </p>
+                <p>
+                  <strong>Confirm</strong> · Propose a change to one line and
+                  ask permission.
+                </p>
+              </details>
+            </section>
+          </div>
+          <Form
+            key={d.snapshot}
+            d={d}
+            send={send}
+            heard={heard === d.snapshot}
+          />
+        </div>
+      )}
+      <p className="reviewNote">
+        Save progress before leaving or reloading. Checkpoints include your
+        answers and notes, never audio or scores. Treat recordings you remember
+        from earlier sessions as previously seen.
+      </p>
+    </div>
+  );
+}
+
+export function Evidence({ part, go }) {
+  const [limit, setLimit] = useState(750);
+  const { rows, timing } = part;
+  const proposals = rows.filter((r) => r.audio_edit),
+    corrections = rows.filter((r) => r.target.includes("."));
+  const onTime = rows.filter((r) => timing.ms[r.clip] <= limit);
+  const hits = rows.filter((r) =>
+    timing.ms[r.clip] <= limit ? r.audio_hit : r.b1_hit,
+  );
+  const miss = rows.find((r) => r.clip === "74652");
+  const wait = Object.values(timing.ms).reduce((a, b) => a + b, 0);
+  const pairCount =
+    part.metrics.comparison.p2["Both corrections / correction pairs"].split(
+      " · ",
+    )[0];
+  return (
+    <section className="evidence">
+      <div className="between">
+        <h2>
+          <ChartNoAxesColumn />
+          What changed with audio?
+        </h2>
+        <small>Frozen P2 · 20 synthetic turns · 3 new voices</small>
+      </div>
+      <div className="scoreComparison">
+        <div>
+          <h3>Matching follow-ups</h3>
+          <p>Compared with the scripted targets</p>
+        </div>
+        {["Text only", "With Hume audio"].map((name, i) => {
+          const count = rows.filter((r) => (i ? r.audio_hit : r.b1_hit)).length;
+          return (
+            <div key={name} className="scoreRow">
+              <span>{name}</span>
+              <div aria-hidden="true">
+                {rows.map((r, j) => (
+                  <i key={r.clip} className={j < count ? "hit" : ""} />
+                ))}
+              </div>
+              <b>
+                {count}/{rows.length}
+              </b>
+            </div>
+          );
+        })}
+      </div>
+      <div className="stats">
+        {[
+          [
+            proposals.length + "/" + corrections.length,
+            "Corrections with a proposal",
+          ],
+          [
+            proposals.filter((r) => !r.audio_hit).length +
+              "/" +
+              proposals.length,
+            "Wrong proposals",
+          ],
+          [pairCount, "Both readings correct"],
+          [
+            rows.filter((r) => r.action === "Clarify").length + "/20",
+            "Clarifications",
+          ],
+        ].map(([n, k]) => (
+          <article key={k}>
+            <b>{n}</b>
+            <small>{k}</small>
+          </article>
+        ))}
+      </div>
+      <p>
+        Audio selected a specific change on six turns. Text offered both
+        options. Either question could resolve the order in one reply. No
+        call-time savings or final basket accuracy were measured.
+      </p>
+      <div className="grid findings">
+        <div>
+          <h3>Where the rule held back</h3>
+          <p>
+            “{miss.top}” led at {percent(miss.scores.focus[miss.top])}, but
+            correction scored {percent(miss.scores.repair)} against a 30% floor.
+            The agent clarified instead of checking the size.
+          </p>
+          <button className="link" onClick={() => go(miss.snapshot)}>
+            Listen to the miss <ChevronRight />
+          </button>
+          <p>
+            None of the three quantity corrections or four question controls met
+            their targets. The six correct suggestions are too few to establish
+            safety.
+          </p>
+        </div>
+        <div>
+          <h3>
+            <Timer />
+            Would the result arrive in time?
+          </h3>
+          <label className="between">
+            Response deadline <strong>{limit} ms</strong>
+            <input
+              aria-label="Response deadline"
+              type="range"
+              min="500"
+              max="1150"
+              step="50"
+              value={limit}
+              onChange={(e) => setLimit(+e.target.value)}
+            />
+          </label>
+          <p aria-live="polite">
+            <strong>{onTime.length}/20</strong> in time ·{" "}
+            <strong>{onTime.filter((r) => r.audio_edit).length}/6</strong>{" "}
+            proposals kept · <strong>{hits.length}/20</strong> exact targets
+          </p>
+          <small>
+            Simulation using logged request times. Late answers use text. Median{" "}
+            {timing.median} ms · p95 {timing.p95} ms ·{" "}
+            {timing.tokens.toLocaleString("en-US")} input tokens.
+          </small>
+        </div>
+      </div>
+      <details>
+        <summary>How to test the business case</summary>
+        <p>
+          With no overlap or deadline, requests added together take{" "}
+          {(wait / 1000).toFixed(3)} seconds. Each changed question would have
+          to save {(wait / 1000 / proposals.length).toFixed(2)} seconds on
+          average to offset that wait. Actual call latency depends on the
+          integration.
+        </p>
+        <p>
+          First measure how often a real order fits two plausible edits. In a
+          controlled trial, compare a concise two-option question with
+          audio-assisted confirmation. Measure correct resolution in one
+          follow-up without further correction, wrong suggestions, elapsed time
+          and transfers. Keep timeouts and failures in the denominator.
+        </p>
+      </details>
+    </section>
+  );
+}

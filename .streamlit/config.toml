@@ -1,0 +1,17 @@
+[server]
+headless = true
+disconnectedSessionTTL = 30
+maxUploadSize = 25
+maxMessageSize = 64
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+backgroundColor = "#f8f7f5"
+primaryColor = "#665184"

@@ -1,0 +1,81 @@
+{
+  "signature": "53061b3fe54b0764dfe560bac91535d5491805a1defed8b85d8fceb16e2cc496",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "order"
+          },
+          {
+            "name": "ready"
+          },
+          {
+            "name": "pickup"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      }
+    },
+    "context": "The customer says Your order is ready for pickup."
+  },
+  "response": {
+    "run_id": "01a28046-21d7-7186-af0a-9a556665b46b",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "pickup",
+        "confidence": 0.7678,
+        "probabilities": {
+          "order": 0.0445,
+          "ready": 0.1331,
+          "pickup": 0.8142,
+          "other": 0.0043,
+          "unclear": 0.0039
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.1259
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.0323
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0228
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9755
+      }
+    },
+    "received": {
+      "input_tokens": 423
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "signature": "5f10c22bdfb8ba7b202755602ec541534835418304e4217fa4eece0288629541",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "two"
+          },
+          {
+            "name": "large"
+          },
+          {
+            "name": "coffees"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      },
+      "contrast": {
+        "type": "choice",
+        "instructions": "Listen only to “two large”. Which word carries stronger contrasting emphasis? Ignore the following noun. If both sound ordinary or equally stressed, choose neither.",
+        "criteria": [
+          {
+            "name": "two"
+          },
+          {
+            "name": "large"
+          },
+          {
+            "name": "neither"
+          }
+        ]
+      },
+      "count": {
+        "type": "noul",
+        "instructions": "Does the speaker put a distinct pitch accent on the number “two” and then soften the following word “large”?"
+      },
+      "rise": {
+        "type": "noul",
+        "instructions": "Does the pitch of the voice rise at the very end of the last word?"
+      },
+      "check": {
+        "type": "noul",
+        "instructions": "Ignoring punctuation, does the speaker sound like they are seeking confirmation from the listener?"
+      }
+    },
+    "context": "The customer says Just to make sure we get the order right, I asked for two large coffees."
+  },
+  "response": {
+    "run_id": "01a2806a-ce6d-71d4-a618-b885fe69061b",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "large",
+        "confidence": 0.7207,
+        "probabilities": {
+          "two": 0.0065,
+          "large": 0.7766,
+          "coffees": 0.2128,
+          "other": 0.0014,
+          "unclear": 0.0026
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.5104
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.1753
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0771
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9432
+      },
+      "contrast": {
+        "type": "choice",
+        "choice": "large",
+        "confidence": 0.8437,
+        "probabilities": {
+          "two": 0.0291,
+          "large": 0.8958,
+          "neither": 0.0751
+        }
+      },
+      "count": {
+        "type": "noul",
+        "noul": 0.1834
+      },
+      "rise": {
+        "type": "noul",
+        "noul": 0.1952
+      },
+      "check": {
+        "type": "noul",
+        "noul": 0.6838
+      }
+    },
+    "received": {
+      "input_tokens": 884
+    }
+  }
+}

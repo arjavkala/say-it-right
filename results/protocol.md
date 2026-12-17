@@ -1,0 +1,9 @@
+# P2 evaluation plan
+
+The original 12 order turns are development data. Keep the Q1 prompts, text baseline B1, P1 reference, transcripts, menus and carts unchanged. Score each new recording once with Q1. Use the same response for both audio policies. Keep all failures, controls and misses. Report development and new voices separately.
+
+P2 considers an exception only if P1 would clarify, the reviewed text explicitly refers to a prior request ("I asked for"), two valid edits remain and the turn does not name a line. A correction share of at least 30% and below 60% must strictly exceed both the question and hesitation shares. All original ambiguity gates must still pass, including 60% unique focus with a 30-point lead over every alternative. Do not tune this rule on the new voices. No policy writes to an order.
+
+The evaluation set has three new Kokoro voices, two contrast pairs per voice and one question/neutral pair on Script A per voice. An additional question/neutral pair on Script B tests the product-versus-size ambiguity with the second voice. Every script uses its original neutral text. Synthesis follows the original phoneme manipulation. Speech rate was set per voice before scoring to keep all clips over five seconds. No model outputs or reviewer labels were used to select takes. These are new synthetic voices from the same synthesizer and familiar scripts. Targets represent intended delivery, not measured human perception.
+
+Primary measure is the exact line, field and value per eligible correction. Compare wins, losses and ties for all matched turns. Count wrong specific proposals, controls receiving a proposal and fully resolved correction pairs separately. A target met on only one half of a pair is a pair failure. Include a focus-swap check that exchanges only the focus distributions of each matched correction pair. Report no claim about live accuracy or savings.

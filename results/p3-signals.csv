@@ -1,0 +1,13 @@
+clip,pair,target,peer,p2,p3,no_contrast,no_check,swap_contrast,swap_check,swap_all
+7143,A1,A.quantity.2,7402,Clarify,Clarify,Clarify,Clarify,Clarify,Clarify,B.size.large
+7402,A1,B.size.large,7143,Clarify,B.size.large,Clarify,B.size.large,Clarify,B.size.large,Clarify
+8740,A2,A.quantity.2,1004,Clarify,A.quantity.2,Clarify,A.quantity.2,B.size.large,A.quantity.2,B.size.large
+1004,A2,B.size.large,8740,B.size.large,B.size.large,B.size.large,B.size.large,B.size.large,B.size.large,A.quantity.2
+1553,B1,A.product.tea,1253,A.product.tea,A.product.tea,A.product.tea,A.product.tea,A.product.tea,A.product.tea,B.size.large
+1253,B1,B.size.large,1553,B.size.large,B.size.large,B.size.large,B.size.large,B.size.large,B.size.large,A.product.tea
+4985,B2,A.product.tea,6488,A.product.tea,A.product.tea,A.product.tea,A.product.tea,A.product.tea,A.product.tea,B.size.large
+6488,B2,B.size.large,4985,B.size.large,B.size.large,B.size.large,B.size.large,B.size.large,B.size.large,A.product.tea
+1542,C1,Clarify,2840,Clarify,Clarify,Clarify,Clarify,Clarify,Clarify,Verify
+2840,C1,Verify,1542,Clarify,Verify,Verify,Clarify,Verify,Clarify,Clarify
+2439,C2,Clarify,8096,Clarify,Clarify,Clarify,Clarify,Clarify,Clarify,Verify
+8096,C2,Verify,2439,Clarify,Verify,Verify,Clarify,Verify,Verify,Clarify

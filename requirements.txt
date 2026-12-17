@@ -1,0 +1,4 @@
+streamlit==1.68.0
+httpx==0.29.0
+numpy==2.4.6
+soundfile==0.14.0

@@ -1,0 +1,13 @@
+pair,clip,target,actual,donor,swapped,swapped_hit
+H1A,56617,B.size.large,B.size.large,54652,Clarify,False
+H1A,54652,A.quantity.2,Clarify,56617,B.size.large,False
+H1B,62470,A.product.tea,A.product.tea,77621,B.size.large,False
+H1B,77621,B.size.large,Clarify,62470,Clarify,False
+H2A,39408,B.size.large,Clarify,83399,Clarify,False
+H2A,83399,A.quantity.2,Clarify,39408,Clarify,False
+H2B,53520,A.product.tea,A.product.tea,53958,B.size.large,False
+H2B,53958,B.size.large,B.size.large,53520,A.product.tea,False
+H3A,17480,A.quantity.2,Clarify,88190,B.size.large,False
+H3A,88190,B.size.large,B.size.large,17480,Clarify,False
+H3B,74652,B.size.large,Clarify,89525,Clarify,False
+H3B,89525,A.product.tea,A.product.tea,74652,B.size.large,False

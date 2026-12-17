@@ -1,0 +1,81 @@
+{
+  "signature": "6e98914577e3d31f947b812c954dffbf106d18d7e1c2069f17702ddfc4209c2f",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "two"
+          },
+          {
+            "name": "large"
+          },
+          {
+            "name": "teas"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      }
+    },
+    "context": "The customer says When I placed my order a few minutes ago, I asked for two large teas."
+  },
+  "response": {
+    "run_id": "01a28046-0451-73c8-b0e8-32a9c721be80",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "large",
+        "confidence": 0.9677,
+        "probabilities": {
+          "two": 0.0018,
+          "large": 0.9742,
+          "teas": 0.019,
+          "other": 0.0025,
+          "unclear": 0.0026
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.4307
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.1156
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0371
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9524
+      }
+    },
+    "received": {
+      "input_tokens": 668
+    }
+  }
+}

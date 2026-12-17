@@ -1,0 +1,81 @@
+{
+  "signature": "d12d1b3bea027580afb89658ac7add6d6937c832469af5f546919c8a5d42bc4b",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "always"
+          },
+          {
+            "name": "make"
+          },
+          {
+            "name": "breakfast"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      }
+    },
+    "context": "The customer says You always make breakfast on Sundays."
+  },
+  "response": {
+    "run_id": "01a28046-64c2-754e-af34-4bcb775326f0",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "always",
+        "confidence": 0.911,
+        "probabilities": {
+          "always": 0.9288,
+          "make": 0.0041,
+          "breakfast": 0.0616,
+          "other": 0.0017,
+          "unclear": 0.0037
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.211
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.0203
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0133
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9578
+      }
+    },
+    "received": {
+      "input_tokens": 460
+    }
+  }
+}

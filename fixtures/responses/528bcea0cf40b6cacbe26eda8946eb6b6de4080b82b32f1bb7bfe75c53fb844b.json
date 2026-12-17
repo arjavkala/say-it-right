@@ -1,0 +1,81 @@
+{
+  "signature": "528bcea0cf40b6cacbe26eda8946eb6b6de4080b82b32f1bb7bfe75c53fb844b",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "two"
+          },
+          {
+            "name": "large"
+          },
+          {
+            "name": "coffees"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      }
+    },
+    "context": "The customer says Just to make sure we get the order right, I asked for two large coffees."
+  },
+  "response": {
+    "run_id": "01a28045-cb66-7382-a503-dfce52e87fbf",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "coffees",
+        "confidence": 0.7007,
+        "probabilities": {
+          "two": 0.0792,
+          "large": 0.1408,
+          "coffees": 0.7606,
+          "other": 0.0057,
+          "unclear": 0.0136
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.606
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.1523
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0478
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9541
+      }
+    },
+    "received": {
+      "input_tokens": 680
+    }
+  }
+}

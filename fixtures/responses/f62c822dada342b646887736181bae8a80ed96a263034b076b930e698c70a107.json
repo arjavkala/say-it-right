@@ -1,0 +1,81 @@
+{
+  "signature": "f62c822dada342b646887736181bae8a80ed96a263034b076b930e698c70a107",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "software"
+          },
+          {
+            "name": "need"
+          },
+          {
+            "name": "cheap"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      }
+    },
+    "context": "The customer says The software we need is cheap."
+  },
+  "response": {
+    "run_id": "01a28046-1517-74c9-a770-9bfd9bbb9cd4",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "cheap",
+        "confidence": 0.993,
+        "probabilities": {
+          "software": 0.0005,
+          "need": 0.0006,
+          "cheap": 0.9944,
+          "other": 0.0029,
+          "unclear": 0.0015
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.2136
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.5078
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0362
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9255
+      }
+    },
+    "received": {
+      "input_tokens": 437
+    }
+  }
+}

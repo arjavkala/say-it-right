@@ -1,0 +1,81 @@
+{
+  "signature": "460d4bdaeff0a74e681ca276fd319263efd6253329e972f81d1476af2466146d",
+  "query": {
+    "questions": {
+      "focus": {
+        "type": "choice",
+        "instructions": "Which word in the customer’s request stands out most?",
+        "criteria": [
+          {
+            "name": "view"
+          },
+          {
+            "name": "window"
+          },
+          {
+            "name": "pretty"
+          },
+          {
+            "name": "other"
+          },
+          {
+            "name": "unclear"
+          }
+        ]
+      },
+      "repair": {
+        "type": "noul",
+        "instructions": "Does the customer sound like they are correcting something?"
+      },
+      "query": {
+        "type": "noul",
+        "instructions": "Does the delivery sound like a question?"
+      },
+      "hesitate": {
+        "type": "noul",
+        "instructions": "Is there audible hesitation around the detail being stated?"
+      },
+      "clear": {
+        "type": "noul",
+        "instructions": "Is the key detail easy to hear?"
+      }
+    },
+    "context": "The customer says The view from the hotel window is pretty."
+  },
+  "response": {
+    "run_id": "01a28046-0aa4-7234-8a04-523204fa1fc4",
+    "answers": {
+      "focus": {
+        "type": "choice",
+        "choice": "pretty",
+        "confidence": 0.9777,
+        "probabilities": {
+          "view": 0.0046,
+          "window": 0.0016,
+          "pretty": 0.9822,
+          "other": 0.0085,
+          "unclear": 0.0032
+        }
+      },
+      "repair": {
+        "type": "noul",
+        "noul": 0.3521
+      },
+      "query": {
+        "type": "noul",
+        "noul": 0.3617
+      },
+      "hesitate": {
+        "type": "noul",
+        "noul": 0.0241
+      },
+      "clear": {
+        "type": "noul",
+        "noul": 0.9684
+      }
+    },
+    "received": {
+      "input_tokens": 465
+    }
+  }
+}
