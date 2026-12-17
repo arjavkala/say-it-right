@@ -286,6 +286,9 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "browser_test.py"
         path.write_text(STUB)
+        # Streamlit can overwrite the mock settings from user or project secrets.
+        empty_secrets = Path(tmp) / "empty.toml"
+        empty_secrets.touch()
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
@@ -297,6 +300,8 @@ if __name__ == "__main__":
                 "streamlit",
                 "run",
                 str(path),
+                "--secrets.files",
+                str(empty_secrets),
                 "--server.address",
                 "127.0.0.1",
                 "--server.port",

@@ -54,4 +54,4 @@ Run these commands from the project root. They use only the original orders and 
 .venv/bin/python -m tools.benchmark_p3
 ```
 
-The [full comparison](../results/p3-demo.csv) includes all run IDs, scores, outcomes and reasons. Q2 used 10,762 reported input tokens across 12 successful Hume calls versus 8,127 for Q1. One connection failure was retried. Replays use zero requests. P3 is available as a separate read-only comparison. Exit replay to return to P2 and the original session.
+The [full comparison](../results/p3-demo.csv) includes all run IDs, scores, outcomes and reasons. Q2 used 10,762 reported input tokens across 12 successful Hume calls versus 8,127 for Q1. Replays use zero requests. P3 is available as a separate read-only comparison. Exit replay to return to P2 and the original session.

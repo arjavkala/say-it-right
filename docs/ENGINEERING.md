@@ -16,9 +16,11 @@ The queue groups Repeat, Clarify, Verify and Confirm in that order. Within each 
 
 ## Live analysis and privacy
 
-The default checkout works with saved responses. To enable live requests, copy the settings from [secrets.example.toml](../.streamlit/secrets.example.toml) to a local `.streamlit/secrets.toml` and enter a Decisions-enabled key. Alternatively, set `HUME_API_KEY` in the server environment. Restart the app. Environment variables take priority. Keep credentials off the client and out of Git.
+The default checkout works with saved responses. To enable live requests, copy the settings from [secrets.example.toml](../.streamlit/secrets.example.toml) to a local `.streamlit/secrets.toml` and enter a Decisions-enabled key. You can also set `HUME_API_KEY` in the server environment. Configure each setting in one place. Streamlit can overwrite environment variables with top-level values from user or project secrets files, even a blank key or a zero request limit. Restart the app after changes. Keep credentials off the client and out of Git.
 
-**Run analysis** sends the selected recording, listener questions and any reviewed transcript to Hume. Only use audio you have permission to process. The request excludes labels, votes, targets and cart state. **Replay saved API response** uses the bundled data. Changing the transcript requires new scores. Changing just the cart can reuse scores if the audio, context and ordered questions remain identical.
+**Run analysis** sends the original audio file, the questions with their answer options and any saved transcript text to Hume. This includes text saved with **I have checked the transcript** unchecked. That checkbox controls whether the app can suggest an order change. Clear any private text before saving and only use recordings you have permission to process. The request excludes reviewer labels, votes, targets and cart state.
+
+**Replay saved API response** uses the bundled data. Changing the transcript requires new scores. Changing just the cart can reuse scores if the audio, context and ordered questions remain identical.
 
 - **Audio** — WAV or MP3, mono or stereo, 8–192 kHz, 1–300 seconds. Audio and question JSON together must fit within 25,000,000 bytes.
 - **Order context** — Check the transcript, select a cart and confirm one speaker. The parser supports one to three small or large coffees or teas. Wording outside the supported grammar remains available for audio analysis.
@@ -37,7 +39,7 @@ shasum -a 256 -c results/frozen.sha256
 .venv/bin/python tests/browser_smoke.py
 ```
 
-The browser test uses Chrome, a temporary session and a mock HTTP transport. It exercises the paired demo, uploads, error handling, queue, threshold changes, mobile views, all 20 review steps, checkpoint restoration and exports. The tests and both benchmark commands require no Hume key.
+The browser test uses Chrome, an empty temporary secrets file and a mock HTTP transport. It exercises the paired demo, uploads, error handling, queue, threshold changes, mobile views, all 20 review steps, checkpoint restoration and exports. The tests and both benchmark commands require no Hume key.
 
 | Command | Output |
 | --- | --- |
