@@ -25,6 +25,9 @@ from studio.showcase import basket, example, timing
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "fixtures"
+CONTEXT_LIMIT = 1000
+# Leave room for the frozen question builder's prefix without changing its inputs.
+TRANSCRIPT_LIMIT = CONTEXT_LIMIT - (len(api.questions("x", [])["context"]) - 1)
 
 
 def uid():
@@ -99,8 +102,10 @@ def default_input(meta):
 
 def normalize(data):
     text = " ".join(str(data.get("text", "")).split())
-    if len(text) > 1500:
-        raise ValueError("Keep the transcript under 1,500 characters.")
+    if len(text) > TRANSCRIPT_LIMIT:
+        raise ValueError(
+            f"Shorten the transcript to {TRANSCRIPT_LIMIT} characters or fewer."
+        )
     # Strip stress annotations and capitalization before generating API context.
     text = re.sub(r"[*_~\[\]{}<>]", "", text)
     text = re.sub(r"\b[A-Z]{2,}\b", lambda m: m[0].lower(), text)
@@ -133,8 +138,9 @@ def normalize(data):
 
 
 class Session:
-    def __init__(self, budget, *, development=False):
+    def __init__(self, budget, *, development=False, live_seconds=300):
         self.budget = budget
+        self.live_seconds = max(0, min(300, live_seconds))
         self.development = development
         self.preview = None
         self.guided = []
@@ -181,6 +187,10 @@ class Session:
         query = api.questions(inputs["text"], turn.words or inputs["words"])
         if self.development:
             query = p3.questions(query, turn)
+        if len(query.get("context", "")) > CONTEXT_LIMIT:
+            raise ValueError(
+                "The request context exceeds 1,000 characters. Shorten the transcript."
+            )
         if len(clip.data) + len(api.encode(query)) > LIMIT:
             raise ValueError("Combined audio and questions exceed 25 MB.")
         sid = hashlib.sha256(
@@ -316,6 +326,8 @@ class Session:
             raise ValueError("Finish blind review before scoring.")
         if selected(c) and selected(c).scores:
             return
+        if not saved and c.clip.duration > self.live_seconds:
+            raise ValueError(f"Live clip limit exceeded ({self.live_seconds} s).")
         if len(c.runs) >= 30:
             raise ValueError("Too many failures for this input. Export and reset.")
         start = time.monotonic()
@@ -437,7 +449,7 @@ class Session:
             raise ValueError("This comparison is read-only.")
         if op == "reset":
             exposed = self.exposed.copy()
-            self.__init__(self.budget)
+            self.__init__(self.budget, live_seconds=self.live_seconds)
             self.exposed = {
                 m["sha256"] for m in self.meta.values() if m["sha256"] in exposed
             }
@@ -543,6 +555,8 @@ class Session:
             "unblinded": clip.sha in self.exposed,
             "canonical": c.canonical,
             "live": live,
+            "live_seconds": self.live_seconds,
+            "transcript_limit": TRANSCRIPT_LIMIT,
             "remaining": max(
                 0, min(self.budget.limit - self.budget.used, shared.available())
             ),
@@ -602,6 +616,9 @@ class Session:
                 "row": peer_row,
             }
         data["has_holdout"] = any(m["split"] == "Holdout" for m in self.meta.values())
+        data["published_review"] = (
+            data["has_holdout"] and (ROOT / "docs/REVIEW.md").is_file()
+        )
         data["reports"] = {}
         # A fresh-voice test is never pooled with the development set.
         for group, label in [(True, "New voices"), (False, "Other reviews")]:
@@ -624,6 +641,12 @@ class Session:
                 )
             if group:
                 part["timing"] = timing(subset, ROOT / "results/p2-requests.csv")
+                if part["timing"]:
+                    diagnostics = json.loads(
+                        (ROOT / "results/diagnostics.json").read_text()
+                    )
+                    if diagnostics.pop("runs") == {r["clip"]: r["run"] for r in subset}:
+                        part["diagnostics"] = diagnostics
                 if self.config == P2 and any(r["label_id"] for r in subset):
                     from studio.report import table
 

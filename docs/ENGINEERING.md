@@ -23,11 +23,17 @@ The default checkout works with saved responses. To enable live requests, copy t
 **Replay saved API response** uses the bundled data. Changing the transcript requires new scores. Changing just the cart can reuse scores if the audio, context and ordered questions remain identical.
 
 - **Audio** — WAV or MP3, mono or stereo, 8–192 kHz, 1–300 seconds. Audio and question JSON together must fit within 25,000,000 bytes.
+- **Transcript** — All five questions work without a transcript. The editor accepts up to 982 characters after normalizing whitespace. The server reserves 18 for the fixed prefix and checks the final [1,000-character context limit](https://dev.hume.ai/audio-decisions/docs/limits-and-errors). A checked transcript is still user-supplied. Valid probabilities cannot establish that it is accurate.
 - **Order context** — Check the transcript, select a cart and confirm one speaker. The parser supports one to three small or large coffees or teas. Wording outside the supported grammar remains available for audio analysis.
 - **Session data** — Uploads, notes and judgments live in memory. Reloading can lose work. Save your [listening checkpoint](LISTENING.md) before leaving. Checkpoints include private notes. CSVs can contain candidate words and labels. Review exports before sharing.
-- **Limits** — The default limits are 20 HTTP attempts per session and 200 per process per UTC day. Change `SESSION_LIMIT` and `DAILY_LIMIT` on the server. Retries count toward both. Multiple replicas would require a shared limiter.
+- **Limits** — Without overrides, the server allows 20 HTTP attempts per session and 200 per process per UTC day. Retries count toward both. `LIVE_CLIP_SECONDS` caps the duration sent for new inference, up to 300 seconds. It does not affect saved replay.
 
-For a hosted demo, point Streamlit at `app.py` and select Python 3.11. Leave the key unset for saved-only access. For live access, configure secrets on the server, restrict access and set an appropriate request budget. See [Hume's API contract](https://dev.hume.ai/audio-decisions/docs/for-coding-agents) and [Streamlit deployment settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
+## Deploy on Streamlit Community Cloud
+
+1. In [Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select `arjavkala/say-it-right`, branch `main`, entry point `app.py`. Choose Python 3.11 in Advanced settings. The compiled frontend is included.
+2. Leave secrets empty for a saved demo. To enable fresh recordings, put the four settings from [the example](../.streamlit/secrets.example.toml) in [the host's secrets panel](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management). Supply a Decisions-enabled key there. The example allows three attempts per session, 40 per process per UTC day, and 30 seconds per live request.
+3. Anyone with app access can consume the enabled budget. Restrict access for live testing. Session limits reset in a new session and shared counters reset on process restart. Use shared enforcement across workers for a durable spending limit. Remove the key to disable live inference.
+4. Verify access in a fresh browser. Play both readings, load the saved queue and inspect Agreement. If live use is authorized, upload a short permissioned clip with a blank transcript, run analysis and check all five distributions. Never include keys, real order details or private checkpoints in the URL or repository.
 
 ## Verify the release
 
@@ -44,6 +50,7 @@ The browser test uses Chrome, an empty temporary secrets file and a mock HTTP tr
 | Command | Output |
 | --- | --- |
 | `.venv/bin/python -m tools.benchmark` | Original and held-out P2 decisions, plus the held-out focus swap in [results](../results/) |
+| `.venv/bin/python -m tools.diagnostics` | [Exploratory checks](../results/diagnostics.json) from the 20 archived test runs. Run as a separate offline command. Agreement checks the run IDs before showing these comparisons. |
 | `.venv/bin/python -m tools.benchmark_p3` | Separate P3 [development replay](DEVELOPMENT.md) and signal checks |
 | `.venv/bin/python -m studio.report path/to/report.csv` | Markdown label table from one default-policy Agreement export, omitting private uploads |
 

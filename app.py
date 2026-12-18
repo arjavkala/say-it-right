@@ -33,7 +33,10 @@ key = str(setting("HUME_API_KEY", "")).strip()
 shared = shared_limit(int(setting("DAILY_LIMIT", 200)))
 s = st.session_state
 if "studio" not in s:
-    s.studio = Session(Budget(int(setting("SESSION_LIMIT", 20))))
+    s.studio = Session(
+        Budget(int(setting("SESSION_LIMIT", 20))),
+        live_seconds=int(setting("LIVE_CLIP_SECONDS", 300)),
+    )
     if st.query_params.get("review") == "1":
         cohort = set(listener.cohort(s.studio))
         if cohort:

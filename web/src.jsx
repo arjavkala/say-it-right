@@ -61,11 +61,11 @@ const names = [
   "Seeking confirmation",
 ];
 const why = [
-  "Map a stressed word to a possible edit. Other and unclear leave room for ambiguity.",
-  "Distinguish a correction from a routine restatement.",
-  "Read the order back when the caller is asking a question.",
-  "Avoid leading a caller who sounds unsure.",
-  "Ask the caller to repeat an obscured detail.",
+  "One choice compares candidate words. Other covers a different word and unclear avoids a forced selection.",
+  "A separate yes or no judgment checks whether a stressed word is a correction or just a restatement.",
+  "A yes or no judgment lets a request for a readback take priority over a suggested edit.",
+  "Hesitation can coexist with emphasis. Its own yes or no judgment helps avoid leading an uncertain caller.",
+  "A separate yes or no check lets the agent ask for a repeat before interpreting unclear speech.",
   "Compare the two possible edits directly. Neither can win if both sound ordinary.",
   "Diagnostic only. P3 does not use this score to choose an edit.",
   "Diagnostic only. Rising pitch alone does not trigger a readback.",
@@ -238,6 +238,8 @@ function Player({ d, label, onEnd }) {
 function Editor({ d, send }) {
   const [draft, set] = useState(d.inputs),
     [words, change] = useState(draft.words.join(", "));
+  const length = Array.from(draft.text.trim().replace(/\s+/gu, " ")).length;
+  const excess = length - d.transcript_limit;
   function update(value) {
     set({ ...draft, ...value });
   }
@@ -245,19 +247,30 @@ function Editor({ d, send }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        send("edit", { inputs: { ...draft, words: words.split(",") } });
+        if (excess <= 0)
+          send("edit", { inputs: { ...draft, words: words.split(",") } });
       }}
     >
       <label>
         Neutral transcript
         <textarea
-          maxLength={1500}
+          aria-describedby="transcript-count"
+          aria-invalid={excess > 0}
           rows="4"
           value={draft.text}
           onChange={(e) => update({ text: e.target.value, confirmed: false })}
           placeholder="Enter only the words spoken, without emphasis cues."
         />
       </label>
+      <small
+        id="transcript-count"
+        className={excess > 0 ? "error" : ""}
+        aria-live="polite"
+      >
+        {excess > 0
+          ? `Shorten by ${excess} ${excess === 1 ? "character" : "characters"} to save.`
+          : `${length} / ${d.transcript_limit} characters · Optional for audio analysis`}
+      </small>
       <label>
         Cart
         <select
@@ -308,7 +321,9 @@ function Editor({ d, send }) {
         Eligible orders use the words from the transcript. Without a word list,
         the model listens for a number, size or product.
       </p>
-      <button className="primary full">Save context</button>
+      <button className="primary full" disabled={excess > 0}>
+        Save context
+      </button>
     </form>
   );
 }
@@ -398,6 +413,13 @@ function Source({ d, send, open, fail }) {
             </>
           )}
         </div>
+        {!d.development && (
+          <p className="uploadHint">
+            {d.live && d.remaining > 0 && d.live_seconds > 0
+              ? `Upload a WAV or MP3 (1–${d.live_seconds} s, up to 25 MB). Get five answers without a transcript. Add a checked transcript and cart for order suggestions.`
+              : "Live scoring is off. Replay a saved response on a bundled clip or upload a WAV or MP3 to listen and label privately."}
+          </p>
+        )}
         <Player key={d.clip} d={d} />
         {d.duration < 5 && (
           <small>Short clip · {d.duration.toFixed(2)} seconds</small>
@@ -456,7 +478,10 @@ function Source({ d, send, open, fail }) {
         )}
         {!d.eligible && (
           <p>
-            {d.reason} Five questions are still available for audio analysis.
+            {d.reason}{" "}
+            {d.live || d.saved || d.row?.scores
+              ? "You can still inspect five audio questions."
+              : ""}
           </p>
         )}
         {d.mode === "Explore" &&
@@ -600,6 +625,7 @@ function Bars({ scores }) {
 function Questions({ d, send, open }) {
   const row = d.row,
     scores = row?.scores;
+  const tooLong = d.duration > d.live_seconds;
   return (
     <section className="questions">
       <div className="between">
@@ -682,9 +708,16 @@ function Questions({ d, send, open }) {
               Replay saved API response
             </button>
           )}
+          {d.live && d.remaining > 0 && (
+            <p className="uploadHint">
+              {tooLong
+                ? `Live scoring accepts up to ${d.live_seconds} seconds. Choose a shorter clip.`
+                : "Run analysis sends the original audio, questions and any saved transcript to Hume, even if unchecked. Use only material you have permission to share."}
+            </p>
+          )}
           <button
             className="primary full"
-            disabled={!d.live || !d.remaining}
+            disabled={!d.live || !d.remaining || tooLong}
             onClick={() => send("run")}
           >
             <AudioLines />
@@ -694,12 +727,14 @@ function Questions({ d, send, open }) {
           <div className="foot">
             {d.live ? (
               <span>
-                {d.remaining} requests left · Audio and context go to Hume
+                {d.remaining
+                  ? `${d.remaining} live attempts left`
+                  : "Live request limit reached"}
               </span>
             ) : (
               <span>
                 <LockKeyhole size={14} />
-                API key required
+                Live scoring is off
               </span>
             )}
             <button className="link" onClick={() => open("example")}>
@@ -1186,6 +1221,16 @@ function Agreement({ data, go, send }) {
             </button>
           ))}
         </div>
+      )}
+      {data.published_review && remaining === 0 && (
+        <a
+          className="link"
+          href="https://github.com/arjavkala/say-it-right/blob/main/docs/REVIEW.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View the published listener comparison <ChevronRight />
+        </a>
       )}
       {d.timing && <Evidence part={d} go={go} />}
       <section>

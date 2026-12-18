@@ -46,15 +46,55 @@ The development recordings separately yielded 5/8 correct specific proposals for
 
 ## What the five questions contribute
 
-| Hume question | Choices | How the app uses the answer |
+| Hume question | Choices | Why use this format? |
 | --- | --- | --- |
-| Which word stands out? | Candidate words, other, unclear | Map the word to an edit only if it identifies one eligible change. |
-| Is this a correction? | Yes or no | Check whether a proposal is warranted. |
-| Is the caller asking a question? | Yes or no | A question may need a readback. |
-| Does the caller sound hesitant? | Yes or no | Avoid leading an uncertain caller toward a change. |
-| Is the recording clear? | Yes or no | Ask for a repeat when the detail is hard to hear. |
+| Which word stands out? | Candidate words, other, unclear | One choice compares competing words. Other and unclear let a listener avoid a forced edit. |
+| Is this a correction? | Yes or no | A separate judgment distinguishes correcting a detail from simply emphasizing it. |
+| Is the caller asking a question? | Yes or no | A readback may be appropriate even when one word stands out. |
+| Does the caller sound hesitant? | Yes or no | Hesitation can coexist with strong word focus and make a leading suggestion risky. |
+| Is the recording clear? | Yes or no | Clarity is a prerequisite for acting on any other judgment. Poor clarity triggers a repeat. |
 
 The [request builder](../hume_client.py) sends all five questions together. The [parser](../candidates.py) enumerates edits. The [policy](../policy.py) applies a 75% clarity floor, a 60% question threshold and a 55% hesitation threshold alongside the focus and correction checks. Explicit line references and conflicts constrain which edits can be proposed. All decisions are read-only.
+
+## What the word scores caught
+
+The following checks revisit the saved results **after** the primary comparison. The original policy and test result stay fixed.
+
+**Did the question include the intended change?** Give credit when a question either proposes the correct edit or explicitly offers it alongside the other plausible change. Text and P2 both covered **12/12** corrections. Text always named both alternatives. P2 narrowed six to a single correct proposal. Neither rubric can tell us whether a caller actually resolved the order in one reply.
+
+| Check across six matched correction pairs | Both readings passed |
+| --- | ---: |
+| Each intended word scored higher in its own reading than in its partner | 6/6 |
+| Each intended word ranked first among all options in its own recording | 3/6 |
+| The full policy proposed the intended edit in both recordings | 1/6 |
+
+The first comparison requires two recordings. A live caller usually supplies only one. Across individual corrections the intended word ranked first on 9/12 turns, including all six size and three product targets. The model favored the product word on all three quantity targets. The policy made two correct proposals out of four corrections per voice. The six pairs share only three synthetic voices and two scripts, limiting what we can infer about new speakers.
+
+The separate public listening samples provide a smaller check. The leading word matched the published plurality on [three of four E-VOC samples](../results/live.csv). These selected clips have no cart and never contribute to the ordering results.
+
+## How sensitive are the decisions?
+
+Only one threshold changes in each replay. Lowering the contextual correction floor permits more proposals. A mistaken proposal can steer a caller toward the wrong basket, while a missed proposal leaves the two-option clarification available. These examples contain too few mistakes to estimate that trade-off in production.
+
+| Correction floor | Exact targets | Correct proposals | Wrong proposals |
+| --- | ---: | ---: | ---: |
+| 25% | 12/20 | 8/12 | 0 |
+| 29% | 12/20 | 8/12 | 0 |
+| **30% as tested** | **10/20** | **6/12** | **0** |
+| 35% | 9/20 | 5/12 | 0 |
+| 40% | 7/20 | 3/12 | 0 |
+| 60% | 6/20 | 2/12 | 0 |
+
+Removing every other audio gate and requiring only a compatible leading word at 60% with a 30-point margin also matched 12/20. This sample gives no evidence that the extra correction gate prevented a wrong proposal. Test the simpler rule on fresh cases with misleading emphasis, hesitation and neutral restatements before choosing a new cutoff.
+
+| Question threshold | Correct readbacks | Unwanted readbacks | Exact targets |
+| --- | ---: | ---: | ---: |
+| **60% as tested** | **0/4** | **0/16** | **10/20** |
+| 20% | 1/4 | 5/16 | 8/20 |
+| 15% | 3/4 | 8/16 | 9/20 |
+| 10% | 3/4 | 13/16 | 4/20 |
+
+Question and non-question scores overlap. At 15%, eight other turns receive unwanted readbacks. The [P3 development replay](DEVELOPMENT.md) tested whether the speaker seeks confirmation and changed the rule. It caught both question controls on familiar recordings. A fresh test with independently labeled human deliveries would help distinguish a wording problem from an ambiguous recording.
 
 ## Reproduce the comparison
 
@@ -67,6 +107,7 @@ The live test used 20 successful requests and 14,260 reported input tokens. Medi
 - [New-voice decisions and model scores](../results/p2-holdout.csv)
 - [Original development decisions](../results/p2-demo.csv)
 - [Focus swap check](../results/p2-holdout-swap.csv)
+- [Exploratory comparisons and underlying run IDs](../results/diagnostics.json) · [Offline replay code](../tools/diagnostics.py)
 - [Live request IDs, tokens and timing](../results/p2-requests.csv)
 - [New recordings and intended targets](../fixtures/holdout.json)
 - [First 20 live responses, including the 12 development orders](../results/live.csv)
@@ -76,6 +117,7 @@ Run the following in the repository root with dependencies installed. The benchm
 ```sh
 shasum -a 256 -c results/frozen.sha256
 .venv/bin/python -m tools.benchmark
+.venv/bin/python -m tools.diagnostics
 .venv/bin/python -m pytest -q
 .venv/bin/python tests/browser_smoke.py
 ```

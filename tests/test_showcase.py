@@ -69,6 +69,9 @@ def test_review_hides_scores_and_locks_original_judgment():
     report = s.view(False, ZERO)["reports"]["New voices"]
     assert {r["clip"] for r in report["rows"] if not r["blind"]} == {"53520", "53958"}
     assert "private opinion" not in report["csv"] + report["markdown"]
+    assert "Blind · 18 scored orders" in report["markdown"]
+    assert "Previously exposed · 2 scored orders" in report["markdown"]
+    assert "same line on 1, the other line on 1" in report["markdown"]
     assert len(report["timing"]["ms"]) == 20
     assert report["timing"]["median"] == 705.5
     assert report["timing"]["p95"] == 986
@@ -163,3 +166,46 @@ def test_threshold_experiment_names_stay_distinct_from_frozen_results():
     restored = s.view(False, ZERO)["reports"]["New voices"]
     assert restored["metrics"]["outcomes"] == report["primary"]["outcomes"]
     assert s.budget.used == 0
+
+
+def test_published_review_link_never_shown_in_label_mode(tmp_path, monkeypatch):
+    from studio import session
+
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    s = new()
+    assert not s.view(False, ZERO)["published_review"]
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/REVIEW.md").write_text("test")
+    assert s.view(False, ZERO)["published_review"]
+    event(s, "review")
+    assert "published_review" not in s.view(False, ZERO)
+
+
+def test_exploratory_checks_are_reproducible_and_do_not_affect_live_policy():
+    import json
+
+    import policy
+    from studio.session import ROOT
+    from tools.diagnostics import replay
+
+    results = replay()
+    assert policy.CLAIM_REPAIR_MIN == 0.30
+    assert results["pairs"] == {
+        "shifted": 6,
+        "both_top": 3,
+        "both_confirmed": 1,
+        "total": 6,
+    }
+    assert results["coverage"] == {"text": 12, "audio": 12, "total": 12}
+    assert results["word_hits"] == 9 and results["focus_only"]["exact"] == 12
+    assert results["correction"][30]["exact"] == 10
+    assert results["correction"][29]["exact"] == 12
+    assert results["question"][15]["false_readbacks"] == 8
+    archived = json.loads((ROOT / "results/diagnostics.json").read_text())
+    assert json.loads(json.dumps(results)) == archived
+    s = new()
+    event(s, "holdout")
+    part = s.view(False, ZERO)["reports"]["New voices"]
+    assert part["diagnostics"]["pairs"] == results["pairs"]
+    event(s, "experiment", focus=0.7, lead=0.3)
+    assert "diagnostics" not in s.view(False, ZERO)["reports"]["New voices"]

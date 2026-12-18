@@ -131,7 +131,18 @@ def smoke(url, directory):
             str(ROOT / "fixtures/audio/1266.wav")
         )
         see("No transcript yet. Add one to provide context.")
+        see("Get five answers without a transcript")
+        see("even if unchecked")
+        click("Run analysis")
+        see("Analysis only")
+        expect(p.locator(".bars")).to_have_count(5)
         click("Edit")
+        p.locator("dialog textarea").fill("a" * 983)
+        see("Shorten by 1 character")
+        expect(button("Save context")).to_be_disabled()
+        p.locator("dialog textarea").fill("a" * 982)
+        see("982 / 982 characters")
+        expect(button("Save context")).to_be_enabled()
         p.locator("dialog textarea").fill("private words")
         click("Save context")
         see("private words")
@@ -146,6 +157,26 @@ def smoke(url, directory):
         click("Agreement")
         click("Reveal test set")
         see("P2 met 10/20")
+        see("Text 12/12 · Audio 12/12")
+        p.get_by_text("From emphasis to a proposal", exact=False).click()
+        expect(p.locator(".pairCheck strong")).to_have_text(["6/6", "3/6", "1/6"])
+        p.get_by_text("What if the threshold changed?").click()
+        see("At 29%, two more proposals pass")
+        expect(p.locator(".probe tr.original td")).to_have_text(["10/20", "6/12", "0"])
+        click("Question threshold")
+        expect(p.locator(".probe tr.original td")).to_have_text(
+            ["10/20", "0/4", "0/16"]
+        )
+        see("At 15%, the agent reads back")
+        p.get_by_text("What would it cost to break even?").click()
+        see("$0.000335 per turn")
+        see("2.518 seconds")
+        p.set_viewport_size({"width": 390, "height": 844})
+        assert p.locator(".evidence").evaluate("el => el.scrollWidth <= el.clientWidth")
+        assert p.locator(".probe .scroll").evaluate(
+            "el => el.scrollWidth <= el.clientWidth"
+        )
+        p.set_viewport_size({"width": 1366, "height": 950})
         # A correct audio proposal on a text miss is not a reviewer disagreement.
         expect(p.get_by_label("My disagreements only")).to_have_count(0)
         outcome_rows = p.locator(".outcomeGrid tbody tr")
@@ -314,6 +345,7 @@ if __name__ == "__main__":
                 "ORDER_SET": "demo",
                 "SESSION_LIMIT": "20",
                 "DAILY_LIMIT": "200",
+                "LIVE_CLIP_SECONDS": "30",
             },
         )
         try:

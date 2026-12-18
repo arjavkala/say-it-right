@@ -2176,3 +2176,77 @@ button.play svg {
   flex: 1;
   min-width: 160px;
 }
+
+.uploadHint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sub);
+  background: #f8f7f5;
+  padding: 10px 13px;
+  border-radius: 8px;
+}
+.probe {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.probe summary {
+  font-size: 14px;
+}
+.probe .scroll {
+  margin-top: 14px;
+}
+.probe tr:has(td) {
+  cursor: default;
+}
+.probe .original > * {
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.pairCheck {
+  display: grid;
+  grid-template-columns: 1fr minmax(80px, 30%) 38px;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.pairCheck > div {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.pairCheck i {
+  height: 12px;
+  border-radius: 3px;
+  background: #efebf3;
+}
+.pairCheck .hit {
+  background: #886baa;
+}
+.pairCheck strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 580px) {
+  .probe .choices button,
+  .pairCheck,
+  .probe summary {
+    font-size: 13px;
+  }
+  .pairCheck {
+    grid-template-columns: 1fr 36px;
+    gap: 5px 12px;
+  }
+  .pairCheck > div {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .pairCheck i {
+    height: 8px;
+  }
+  .probe table :is(th, td) {
+    padding: 8px 4px;
+    font-size: 12px;
+    white-space: normal;
+  }
+}

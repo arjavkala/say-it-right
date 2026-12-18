@@ -11,6 +11,32 @@ def render(path):
     yield from table(rows)
 
 
+def proposal_summary(rows, version):
+    """Compare first judgments for scored orders only, separated by exposure."""
+    for flag, group in (("True", "Blind"), ("False", "Previously exposed")):
+        scored = [
+            r
+            for r in rows
+            if r["blind"] == flag and r["action_match"] in ("True", "False")
+        ]
+        if not scored:
+            continue
+        proposals = [r for r in scored if r["action"] == "Confirm"]
+        same = sum(r["action_match"] == "True" for r in proposals)
+        other = sum(r["reviewer_action"] == "Confirm" for r in proposals) - same
+        extra = sum(
+            r["reviewer_action"] == "Confirm" and r["action"] != "Confirm"
+            for r in scored
+        )
+        yield (
+            f"**{group} · {len(scored)} scored orders.** {version} proposed a change "
+            f"on {len(proposals)}. The listener chose the same line on {same}, "
+            f"the other line on {other} and no specific change on {len(proposals) - same - other}. "
+            f"The listener proposed a change on {extra} of the remaining {len(scored) - len(proposals)}."
+        )
+        yield ""
+
+
 def table(rows):
     if not rows or len({r["report"] for r in rows}) != 1:
         raise ValueError("Use one nonempty Agreement export.")
@@ -45,6 +71,7 @@ def table(rows):
     yield ""
     yield f"Previously exposed focus matches {rate('focus_match', 'False')}. Exposed action and line matches {rate('action_match', 'False')}."
     yield ""
+    yield from proposal_summary(public, version)
     yield "Demo and holdout rows use synthetic speech. Role-play rows use authorized recordings. Targets measure question selection. No transaction outcomes were observed."
     yield ""
     yield f"| Clip | Source | Origin | Blind | Reviewer focus | Model focus | Reviewer action and line | B1 | {version} | Target | Outcome | Exclusions |"

@@ -240,3 +240,39 @@ def test_edit_explains_ineligible_wording_without_assuming_confirmation():
         assert not data["eligible"] and data["row"] is None
         assert data["baseline"] is None and data["proposed"] is None
         assert explanation in data["reason"]
+
+
+def test_upload_without_context_and_transcript_boundaries():
+    s = fresh()
+    event(s, "upload", data=base64.b64encode(s.case.clip.data).decode())
+    assert "context" not in s.case.query and len(s.case.query["questions"]) == 5
+    assert run(s).scores and view(s)["row"]["action"] == "Analysis only"
+    limit = view(s)["transcript_limit"]
+    assert limit == 982
+    event(s, "edit", inputs={"text": "a" * limit})
+    assert len(s.case.query["context"]) == 1000
+    before = s.current
+    with pytest.raises(ValueError, match="982 characters"):
+        event(s, "edit", inputs={"text": "a" * (limit + 1)})
+    assert s.current == before and s.budget.used == 1
+
+
+def test_context_limit_is_checked_after_formatting(monkeypatch):
+    s = fresh()
+    build = api.questions
+    monkeypatch.setattr(
+        api, "questions", lambda *args: dict(build(*args), context="x" * 1001)
+    )
+    with pytest.raises(ValueError, match="context exceeds"):
+        event(s, "edit", inputs={"text": "hello"})
+
+
+def test_live_duration_cap_survives_reset_and_does_not_limit_replay():
+    s = Session(api.Budget(0), live_seconds=1)
+    event(s, "reset")
+    assert view(s)["live_seconds"] == 1
+    with pytest.raises(ValueError, match="Live clip limit exceeded"):
+        event(s, "run")
+    assert not s.budget.used and not s.case.runs
+    event(s, "saved")
+    assert selected(s.case).scores and not s.budget.used

@@ -23,3 +23,11 @@ Allow about 10–15 minutes for 20 synthetic recordings. Use headphones in a qui
 Focus agreement compares the leading model word with your original choice. Action and line agreement compares the policy with your proposed follow-up, requiring the same line for a confirmation. The scripted target is a separate comparison. An unblinded judgment is never counted as blind. The app can flag exposures within a session or checkpoint. Only you know what you have seen elsewhere.
 
 For an additional independent review, use a fresh browser session and a separate set of exports. Keep each listener's results separate. Personal judgments do not measure whether a real caller would accept an incorrect proposal.
+
+## Sharing a completed comparison
+
+After locking all 20 judgments, choose **Compare with Hume → Download label table**. Check that the report covers 20 test turns under P2. Compare the blind and previously exposed counts separately. Look for a case where you and the model heard the same word but preferred different follow-ups. Keep any missing or unfamiliar cases in the accounting.
+
+The Markdown table contains the original choices, predicted focus, proposed action and line, baseline, intended target and exclusions. For each exposure group it breaks down how often the listener chose the same line, the other line or no specific change. It also counts proposals the listener would have made when the policy held back. The table omits private uploads, audio and notes. Check it before sharing. The JSON checkpoint and raw CSV stay private by default.
+
+Sessions are independent. To publish a reviewed table for other visitors, the repository owner can deliberately add the approved Markdown as `docs/REVIEW.md` on the main branch. After the test set is revealed, Agreement links to that file on GitHub if present. Downloading the table never publishes it or changes another listener's results.

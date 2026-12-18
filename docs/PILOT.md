@@ -4,6 +4,8 @@ A restaurant ordering platform should compare its existing concise clarification
 
 ## What can be learned offline
 
+**Week one** — Give a conversation designer a queue of authorized, ambiguous turns. For each proposed confirmation, inspect the competing edits, listen to the caller and compare the proposed basket with the eventual order. Deliver a breakdown of supported cases, disagreements, late responses and exclusions. Start with product and size contrasts. Review every quantity miss before broadening the trial.
+
 Start with a consecutive sample of authorized, completed ordering calls. Count all orders, those with corrections, those with two plausible edits, those supported by the parser and those whose next question changes. Audit exclusions and record the menu, previous prompt, transcript, caller-side audio, cart version, actual reply and confirmed basket. If eligible turns are rare, reassess the business case before integrating.
 
 Use separate people to capture the caller’s objective and perceived emphasis. Preserve disagreement. A simulator may fail to produce the requested stress. A reviewer can assess whether a suggestion is reasonable, but cannot observe how the caller would have responded to a question that was never asked.
@@ -20,6 +22,14 @@ The [request log](../results/p2-requests.csv) contains 20 successful calls and 1
 
 If all 20 requests are additive and uncapped, the wait totals 15.108 seconds. Six changed questions would need to save 2.518 seconds each downstream on average to break even on time alone. This scenario excludes turn detection, speech recognition, synthesis and concurrent work. It does not establish savings.
 
+## What would pay for the service?
+
+At [Hume's published rate](https://dev.hume.ai/audio-decisions/docs/billing) of $0.47 per million input tokens, 14,260 tokens cost an estimated **$0.00670 for the 20 requests**. That averages 713 tokens, or **$0.000335 per scored turn** and $0.335 per 1,000 similar requests. A customer call may have zero, one or several eligible turns. Multiply the cost per scored turn by the average number scored per customer call. Reprice longer clips and use the customer's contracted rate for a real forecast.
+
+> Monthly incremental value = eligible orders × (verified errors avoided per eligible order × marginal cost per error + net seconds saved per eligible order × marginal cost per second) − monthly inference, integration and operating costs.
+
+Compute net time after waiting for the model. Count labor once if the remake estimate already includes staff time. Never project the six changed questions out of 20 scripted turns onto restaurant traffic. Stop if the observed volume is too small or if a concise clarification works as well at lower cost.
+
 ## Trial design
 
 1. In shadow mode, filter eligible turns, validate the reviewed transcript and enumerate allowed changes. Use one Hume request with the five frozen questions. Combine the probabilities with the current order. Compare proposals with a concise text question that offers both valid changes.
@@ -27,4 +37,11 @@ If all 20 requests are additive and uncapped, the wait totals 15.108 seconds. Si
 3. Measure the proportion of eligible orders resolved correctly after one follow-up with no further correction through checkout. Check intended versus final basket independently. Track wrong proposals, misaccepted suggestions, remakes, elapsed time, transfers and abandonment. Count unresolved orders and report missing outcome data. Compare by site, speaker, channel, noise and menu.
 4. Set acceptable error and delay limits with the buyer before the trial. Estimate net value from the difference in observed cost per order, eligible volume and fixed integration cost. Include inference, rework and handling time once each. Keep the concise question if it performs as well at lower cost.
 
-For scale, version the questions and rules, deduplicate compatible requests and cap concurrency. Track billed tokens, latency percentiles and error rates. Recheck low-risk cases at random to detect drift. Minimize retention. Process-local demo quotas would need a shared limiter across workers.
+## Production handoff
+
+1. Capture the caller's channel, the transcript, prior prompt and a versioned basket. Only request a decision for an eligible ambiguity. This prompt needs the spoken words. Once they are available, overlap the request with preparation of the fallback response. Starting before transcription finishes would require a separately tested prompt.
+2. Let the application constrain edits and check the probabilities. Discard a late result or a stale basket. If the words, audio or cart are uncertain, ask for clarification or a repeat. The voice agent can phrase an approved question. Require explicit customer confirmation before the ordering service writes anything.
+3. Monitor correct resolution through checkout, mistaken acceptance, remakes, p50 and p95 end-to-end response time, timeouts, billed tokens and cost per customer call. Audit shifts in scores and errors by site, device, noise and speaker group. A high confirmation rate can hide mistaken acceptance.
+4. Version the questions and rules, deduplicate compatible requests and cap concurrency. Recheck low-risk cases at random. Multiple workers need a shared limiter. The app's deadline slider is an offline simulation.
+
+Before using customer calls, document permission for recording and processing, restrict access to the review team, remove unnecessary identifiers and set deletion dates for audio, transcripts and exports. Confirm provider retention settings separately. [Hume's run records](https://dev.hume.ai/audio-decisions/reference/runs/get) can include the submitted context and questions.

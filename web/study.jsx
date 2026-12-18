@@ -452,9 +452,108 @@ export function Guided({ d, send, Player, Form, download, fail }) {
   );
 }
 
+function ThresholdCheck({ diagnostic }) {
+  const [mode, setMode] = useState("correction");
+  const repair = mode === "correction";
+  const frozen = repair ? "30" : "60";
+  return (
+    <details className="probe">
+      <summary>What if the threshold changed?</summary>
+      <p>
+        Each replay changes one cutoff across the same 20 turns. The highlighted
+        row is the original P2 rule. Exploring these results leaves all
+        decisions and labels unchanged.
+      </p>
+      <div className="choices">
+        <button aria-pressed={repair} onClick={() => setMode("correction")}>
+          Correction floor
+        </button>
+        <button aria-pressed={!repair} onClick={() => setMode("question")}>
+          Question threshold
+        </button>
+      </div>
+      <div className="scroll">
+        <table
+          aria-label={
+            repair ? "Correction sensitivity" : "Question sensitivity"
+          }
+        >
+          <thead>
+            <tr>
+              <th>Cutoff</th>
+              <th>Exact targets</th>
+              <th>{repair ? "Correct proposals" : "Correct readbacks"}</th>
+              <th>{repair ? "Wrong proposals" : "False readbacks"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(diagnostic[mode]).map(([level, r]) => (
+              <tr key={level} className={level === frozen ? "original" : ""}>
+                <th scope="row">
+                  {level}% {level === frozen && "· P2"}
+                </th>
+                <td>{r.exact}/20</td>
+                <td>
+                  {repair ? r.correct_proposals + "/12" : r.readbacks + "/4"}
+                </td>
+                <td>
+                  {repair ? r.wrong_proposals : r.false_readbacks + "/16"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        {repair
+          ? `At 29%, two more proposals pass. Word focus and margin alone also match ${diagnostic.focus_only.exact}/20 targets. We kept 30% because these comparisons came after the test. New cases must establish whether the gate prevents mistakes.`
+          : "At 15%, the agent reads back three of four scripted questions but also eight other turns. To test a different prompt, open Replay P3 on the separate development set."}
+      </p>
+    </details>
+  );
+}
+
+function PairCheck({ diagnostic }) {
+  const { pairs, word_hits } = diagnostic;
+  return (
+    <details className="probe">
+      <summary>From emphasis to a proposal · six matched pairs</summary>
+      <p>
+        Each pair holds the voice, words and cart fixed. Both readings must pass
+        each check.
+      </p>
+      {[
+        ["Each word scores higher in its intended reading", pairs.shifted],
+        ["The intended word leads in both recordings", pairs.both_top],
+        ["Both proposals match the script", pairs.both_confirmed],
+      ].map(([label, count]) => (
+        <div className="pairCheck" key={label}>
+          <span>{label}</span>
+          <div aria-hidden="true">
+            {Array.from({ length: pairs.total }, (_, i) => (
+              <i key={i} className={i < count ? "hit" : ""} />
+            ))}
+          </div>
+          <strong>
+            {count}/{pairs.total}
+          </strong>
+        </div>
+      ))}
+      <p>
+        The first check needs both recordings. On individual corrections the
+        intended word led {word_hits}/12 times. All three quantity readings
+        favored the product word. Swapping only the two readings’ word scores
+        left six proposals, all wrong.
+      </p>
+    </details>
+  );
+}
+
 export function Evidence({ part, go }) {
   const [limit, setLimit] = useState(750);
-  const { rows, timing } = part;
+  const { rows, timing, diagnostics } = part;
+  const coverage = diagnostics?.coverage;
+  const costPerTurn = ((timing.tokens / rows.length) * 0.47) / 1_000_000;
   const proposals = rows.filter((r) => r.audio_edit),
     corrections = rows.filter((r) => r.target.includes("."));
   const onTime = rows.filter((r) => timing.ms[r.clip] <= limit);
@@ -523,9 +622,15 @@ export function Evidence({ part, go }) {
         ))}
       </div>
       <p>
-        Audio selected a specific change on six turns. Text offered both
-        options. Either question could resolve the order in one reply. No
-        call-time savings or final basket accuracy were measured.
+        {coverage && (
+          <strong>
+            Intended edit included · Text {coverage.text}/{coverage.total} ·
+            Audio {coverage.audio}/{coverage.total}.{" "}
+          </strong>
+        )}
+        Text offered both options. Audio narrowed six corrections to one correct
+        proposal. Either question could work in one reply. We did not measure
+        checkout accuracy or time saved.
       </p>
       <div className="grid findings">
         <div>
@@ -573,12 +678,32 @@ export function Evidence({ part, go }) {
           </small>
         </div>
       </div>
-      <details>
-        <summary>How to test the business case</summary>
+      {diagnostics && (
+        <>
+          <PairCheck diagnostic={diagnostics} />
+          <ThresholdCheck diagnostic={diagnostics} />
+        </>
+      )}
+      <details className="probe">
+        <summary>What would it cost to break even?</summary>
+        <p>
+          {timing.tokens / rows.length} input tokens per scored turn at{" "}
+          <a
+            href="https://dev.hume.ai/audio-decisions/docs/billing"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {" "}
+            $0.47 per million
+          </a>{" "}
+          comes to <strong>${costPerTurn.toFixed(6)} per turn</strong>, or $
+          {(costPerTurn * 1000).toFixed(3)} for 1,000 similar requests. This
+          estimate excludes speech recognition, infrastructure and integration.
+        </p>
         <p>
           With no overlap or deadline, requests added together take{" "}
           {(wait / 1000).toFixed(3)} seconds. Each changed question would have
-          to save {(wait / 1000 / proposals.length).toFixed(2)} seconds on
+          to save {(wait / 1000 / proposals.length).toFixed(3)} seconds on
           average to offset that wait. Actual call latency depends on the
           integration.
         </p>
@@ -586,8 +711,9 @@ export function Evidence({ part, go }) {
           First measure how often a real order fits two plausible edits. In a
           controlled trial, compare a concise two-option question with
           audio-assisted confirmation. Measure correct resolution in one
-          follow-up without further correction, wrong suggestions, elapsed time
-          and transfers. Keep timeouts and failures in the denominator.
+          follow-up without further correction through checkout, wrong
+          suggestions, elapsed time and transfers. Keep timeouts and failures in
+          the denominator.
         </p>
       </details>
     </section>
