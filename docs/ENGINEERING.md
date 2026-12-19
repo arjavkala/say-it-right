@@ -67,3 +67,31 @@ The [manifest](../fixtures/manifest.json) contains original names, provenance, w
 The [separate synthetic evaluation set](../fixtures/holdout.json) contains 20 fresh takes using three additional Kokoro voices (af_bella, am_eric and af_kore). We used the same scripts and emphasis procedure with speech rates of 0.72, 0.68 and 0.72 respectively. The [evaluation plan](../results/protocol.md) and [checksums](../results/frozen.sha256) preserve the tested rule and inputs. Run `.venv/bin/python -m tools.benchmark` to reproduce the comparison and focus-swap check offline.
 
 For a separate test with permissioned recordings, follow the [two-speaker recording guide](RECORDING.md). Imported recordings replace the synthetic order library for that run. They never contribute to the frozen benchmark.
+
+## Optional local models
+
+The web app and `tools.diagnostics` replay the committed [speech](../results/local-speech.json) and [text](../results/local-text.json) outputs without downloading models. The following separate experiment regenerates those files using local CPU inference on the bundled synthetic restaurant set. It does not read uploads or private speaker folders. Use Python 3.11 and allow about 1.2 GB for model data plus the extra packages. The model directories stay under the ignored `private/` folder.
+
+```sh
+.venv/bin/python -m pip install -r requirements-study.txt
+.venv/bin/python - <<'PY'
+from huggingface_hub import snapshot_download
+from tools.local_models import WHISPER, QWEN
+
+for repo, revision in (WHISPER, QWEN):
+    snapshot_download(
+        repo_id=repo, revision=revision,
+        allow_patterns=["*.json", "*.txt", "model.safetensors"],
+        local_dir="private/" + repo.split("/")[1],
+    )
+PY
+.venv/bin/python -m tools.local_models
+.venv/bin/python -m tools.diagnostics
+.venv/bin/python -m pytest -q
+```
+
+Use `--only text` or `--only speech` on the inference command to refresh one archive. The [runner](../tools/local_models.py) pins the [Whisper tiny.en](https://huggingface.co/openai/whisper-tiny.en) and [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) revisions. Keep the downloaded assets local. Exact inference values can differ across hardware. Review the changed files before accepting a regenerated archive.
+
+The independent acoustic baseline uses the English PocketSphinx model and a 16 kHz mono waveform. It aligns all reviewed words, checks the final three candidate boundaries and measures their relative durations, RMS amplitudes and median voiced fundamental frequencies. Pitch uses 40 ms autocorrelation windows at 10 ms intervals. The [comparison code](../tools/comparisons.py) uses only development recordings to form word references. The alignment and pitch estimator are approximate.
+
+Each noisy test signal adds Gaussian white noise scaled to 10 dB signal-to-noise ratio with a seed derived from its public clip ID. The clean ASR check regenerates the question context. Lowercasing, punctuation changes or new audio can invalidate a saved request even when candidate edits remain identical. The CLI uses the text decision if a matching request is unavailable and records unsupported transcripts separately. No live scoring, ordering or customer outcomes are implied.

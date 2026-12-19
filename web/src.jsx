@@ -1142,8 +1142,6 @@ function Agreement({ data, go, send }) {
     (r) => r.audio_hit === false && r.target?.includes("."),
   );
   const all = d.rows.filter((r) => r.outcome);
-  const gained =
-    all.filter((r) => r.audio_hit).length - all.filter((r) => r.b1_hit).length;
   // Human judgments, scripted targets and public votes are separate references.
   const filters = [
     ["all", "All clips", d.rows],
@@ -1280,14 +1278,11 @@ function Agreement({ data, go, send }) {
         {all.length > 0 && (
           <div className="finding">
             <strong>
+              Exact scripted follow-ups ·{" "}
               {data.development ? "P3" : data.experiment ? "Experiment" : "P2"}{" "}
               met {all.filter((r) => r.audio_hit).length}/{all.length} targets.
               Text alone met {all.filter((r) => r.b1_hit).length}/{all.length}.{" "}
-              {gained !== 0
-                ? (gained > 0 ? "+" : "") +
-                  Math.round((gained * 100) / all.length) +
-                  " percentage points."
-                : "No net change."}
+              Offering both edits earns no correction credit.
             </strong>
             <div>
               {matched && (

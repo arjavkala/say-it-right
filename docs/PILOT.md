@@ -20,6 +20,8 @@ The [request log](../results/p2-requests.csv) contains 20 successful calls and 1
 | 750 ms | 11/20 | 3/6 | 7/20 |
 | 1,000 ms | 19/20 | 6/6 | 10/20 |
 
+At a fixed **750 ms** response budget, overlapping 100 ms of fallback preparation with scoring would leave 14/20 requests ready and retain 5/6 proposals. With 250 ms of overlap those counts become 19/20 and 6/6. The simulator adds assumed overlap to the available scoring window. The question builder needs the spoken words, so work before a usable transcript is available cannot automatically count toward overlap. A provisional ASR integration must discard requests whose words change. Every archived turn has two edits, so an ambiguity-only filter would skip 0/20 here.
+
 If all 20 requests are additive and uncapped, the wait totals 15.108 seconds. Six changed questions would need to save 2.518 seconds each downstream on average to break even on time alone. This scenario excludes turn detection, speech recognition, synthesis and concurrent work. It does not establish savings.
 
 ## What would pay for the service?

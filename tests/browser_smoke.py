@@ -158,6 +158,36 @@ def smoke(url, directory):
         click("Reveal test set")
         see("P2 met 10/20")
         see("Text 12/12 · Audio 12/12")
+        shot("analysis")
+        p.get_by_text("Compare strategies and remove", exact=False).click()
+        strategies = p.get_by_role("table", name="Follow-up strategies")
+        expect(strategies.locator("tbody tr")).to_have_count(8)
+        expect(strategies.locator("tr.reference td")).to_have_text(
+            ["6/12", "0/12", "6/12", "0/8", "0/4"]
+        )
+        click("Remove a signal")
+        ablations = p.get_by_role("table", name="Signal ablations")
+        expect(ablations.locator("tbody tr")).to_have_count(5)
+        expect(ablations.locator("tbody tr").first.locator("td").last).to_have_text(
+            "6/20"
+        )
+        p.get_by_text("Which corrections did each strategy catch?").click()
+        counts = p.get_by_role("table", name="Correct proposals by group").locator(
+            "tr.reference td"
+        )
+        expect(counts).to_have_text(["3/3", "0/3", "3/6"])
+        click("By voice")
+        expect(counts).to_have_text(["2/4"] * 3)
+        click("By script")
+        expect(counts).to_have_text(["2/6", "4/6"])
+        p.get_by_text("Why did all three quantity corrections fail?").click()
+        expect(
+            p.get_by_role("table", name="Quantity corrections").locator("button")
+        ).to_have_count(3)
+        p.get_by_text("What survived automatic transcription?").click()
+        expect(
+            p.get_by_role("table", name="Speech recognition").locator("tbody tr")
+        ).to_have_count(2)
         p.get_by_text("From emphasis to a proposal", exact=False).click()
         expect(p.locator(".pairCheck strong")).to_have_text(["6/6", "3/6", "1/6"])
         p.get_by_text("What if the threshold changed?").click()
@@ -173,8 +203,8 @@ def smoke(url, directory):
         see("2.518 seconds")
         p.set_viewport_size({"width": 390, "height": 844})
         assert p.locator(".evidence").evaluate("el => el.scrollWidth <= el.clientWidth")
-        assert p.locator(".probe .scroll").evaluate(
-            "el => el.scrollWidth <= el.clientWidth"
+        assert p.locator(".probe .scroll").evaluate_all(
+            "els => els.every(el => el.getBoundingClientRect().right <= window.innerWidth)"
         )
         p.set_viewport_size({"width": 1366, "height": 950})
         # A correct audio proposal on a text miss is not a reviewer disagreement.
@@ -203,12 +233,15 @@ def smoke(url, directory):
         see("P2 met 10/20")
         comparison = p.locator(".scoreComparison .scoreRow")
         expect(comparison).to_have_count(2)
-        for index, hits in enumerate((4, 10)):
+        for index, hits in enumerate((0, 6)):
             row = comparison.nth(index)
-            expect(row.locator("i")).to_have_count(20)
+            expect(row.locator("i")).to_have_count(12)
             expect(row.locator(".hit")).to_have_count(hits)
-            expect(row.locator("b")).to_have_text(f"{hits}/20")
+            expect(row.locator("b")).to_have_text(f"{hits} + {12 - hits}")
         see("3/6")
+        p.get_by_label("Assumed overlap").fill("400")
+        see("20/20")
+        p.get_by_label("Assumed overlap").fill("0")
         p.get_by_label("Response deadline").fill("1000")
         see("19/20")
         click("Hear a matching pair")
