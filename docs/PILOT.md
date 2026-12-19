@@ -45,3 +45,20 @@ Compute net time after waiting for the model. Count labor once if the remake est
 4. Version the questions and rules, deduplicate compatible requests and cap concurrency. Recheck low-risk cases at random. Multiple workers need a shared limiter. The app's deadline slider is an offline simulation.
 
 Before using customer calls, document permission for recording and processing, restrict access to the review team, remove unnecessary identifiers and set deletion dates for audio, transcripts and exports. Confirm provider retention settings separately. [Hume's run records](https://dev.hume.ai/audio-decisions/reference/runs/get) can include the submitted context and questions.
+
+## Analyze a completed trial
+
+Use a single de-identified row for every randomized eligible order, including abandoned, timed-out and unresolved cases. Record the actual assigned arm even if the agent fell back to text. Generate the CSV header and run the local aggregator after filling it in.
+
+```sh
+mkdir -p private
+.venv/bin/python -m tools.pilot --template > private/orders-template.csv
+.venv/bin/python -m tools.pilot --orders private/orders.csv
+```
+
+- Use a unique opaque `order_id` and `arm` of `text` or `audio`. Do not include names, recordings or transcripts.
+- Count all agent `followups` from the ambiguous request through resolution or termination. Set `checkout_correct` to 1, 0 or `unknown` from an independent basket check. Use 0 or 1 for each other flag, including `later_correction` after the first follow-up and `misaccepted` for a wrong proposal the caller accepted.
+- Measure `elapsed_ms` from end of caller speech to start of the first response, or to termination if no response. Enter nonnegative handling, inference and rework costs in one currency without double counting.
+- The primary rate counts exactly one follow-up, correct checkout and no later correction over **all eligible orders**. Unknown outcomes remain in the denominator and have their own count. Cost per correct checkout divides the entire arm’s cost by confirmed correct checkouts, including multi-turn resolutions. It is undefined when none succeeded.
+
+The CLI reports descriptive results by arm. It cannot validate randomization, measure counterfactual savings or replace a powered analysis. No customer records ship with this repository.
