@@ -30,10 +30,48 @@ def spoken_question(cart, decision):
     item, kept = cart[idx], cart[1 - idx]
     if edit.field == "product":
         new_item = replace(item, product=edit.new)
-        return f"Should I switch the {item} to {new_item} and keep the {kept}?"
+        return (
+            f"Switch the {item} to {new_item} and keep the {kept}, or something else?"
+        )
     if edit.field == "size":
-        return f"Should I make the {item} {edit.new} and keep the {kept}?"
+        return f"Make the {item} {edit.new} and keep the {kept}, or something else?"
     return decision.prompt
+
+
+def public_examples(session):
+    """Compare the same focus question outside the order domain, without cart edits."""
+    from hume_client import Budget, Shared
+    from studio.evaluate import assess
+    from studio.session import Session, b64
+
+    replay = Session(Budget(0))
+    rows = []
+    for cid, meta in replay.meta.items():
+        if meta["source"] not in ("Edinburgh", "E-VOC"):
+            continue
+        replay.select(cid)
+        replay.score("", Shared(0), saved=True)
+        case = replay.case
+        row = assess(case, meta)
+        if not row["scores"]:
+            raise ValueError("Could not verify the saved listening examples.")
+        rows.append(
+            {
+                "clip": cid,
+                "audio": "data:audio/wav;base64," + b64(case.clip.data),
+                "text": meta["text"],
+                "source": meta["source"],
+                "condition": meta["original"].removesuffix(".wav").split("-")[-1]
+                if meta["source"] == "Edinburgh"
+                else None,
+                "top": row["top"],
+                "probability": row["first"][1],
+                "plurality": row["plurality"],
+                "match": row["vote_match"],
+            }
+        )
+    session.exposed.update(session.meta[r["clip"]]["sha256"] for r in rows)
+    return rows
 
 
 def example(session, revealed):

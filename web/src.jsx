@@ -420,6 +420,22 @@ function Source({ d, send, open, fail }) {
               : "Live scoring is off. Replay a saved response on a bundled clip or upload a WAV or MP3 to listen and label privately."}
           </p>
         )}
+        {!d.development && (
+          <details>
+            <summary>Which orders can I check?</summary>
+            <p>
+              Use one speaker, a checked transcript and one of the two carts in
+              Edit. Try “I asked for two large teas” with cart B. The menu
+              covers one to three small or large coffees or teas. Each
+              suggestion changes one detail on one line.
+            </p>
+            <p>
+              Other speech can still get five probability distributions when
+              live scoring is enabled. Use only audio and transcripts you have
+              permission to share with Hume.
+            </p>
+          </details>
+        )}
         <Player key={d.clip} d={d} />
         {d.duration < 5 && (
           <small>Short clip · {d.duration.toFixed(2)} seconds</small>
@@ -908,8 +924,11 @@ function LabelForm({ d, send, heard = true }) {
   );
 }
 function Queue({ d, open, go, send }) {
+  const orders = d.queue.filter((r) => r.decision && r.baseline);
+  const changed = (r) => r.action !== r.b1 || r.audio_edit !== r.b1_edit;
   const groups = [
-    ["Orders", d.queue.filter((r) => r.decision && r.baseline)],
+    ["Changed from text", orders.filter(changed)],
+    ["Same as text", orders.filter((r) => !changed(r))],
     ["Analysis only", d.queue.filter((r) => r.decision && !r.baseline)],
     ["Retry", d.queue.filter((r) => !r.decision)],
   ];
@@ -928,9 +947,9 @@ function Queue({ d, open, go, send }) {
         )}
       </div>
       <p>
-        Repeat → Clarify → Verify → Confirm. Within each action, the closest
-        calls come first. The gap shows how far the leading word is ahead of the
-        runner-up.
+        Review changed actions or edits first. Within each group, rank Repeat →
+        Clarify → Verify → Confirm, then the smallest gap between the top two
+        words. Check unchanged cases for missed opportunities.
       </p>
       {!d.queue.length &&
         (d.has_holdout ? (
@@ -988,6 +1007,9 @@ function Queue({ d, open, go, send }) {
                         </td>
                         <td>
                           <span className={"tag " + r.action}>{r.action}</span>
+                          {r.baseline && changed(r) && (
+                            <small>Text · {r.b1_edit || r.b1}</small>
+                          )}
                         </td>
                         <td>
                           {r.first
@@ -1221,14 +1243,45 @@ function Agreement({ data, go, send }) {
         </div>
       )}
       {data.published_review && remaining === 0 && (
-        <a
+        <button
           className="link"
-          href="https://github.com/arjavkala/say-it-right/blob/main/docs/REVIEW.md"
-          target="_blank"
-          rel="noopener noreferrer"
+          onClick={() =>
+            download(
+              "published-review.md",
+              data.published_review,
+              "text/markdown",
+            )
+          }
         >
-          View the published listener comparison <ChevronRight />
-        </a>
+          <Download /> Download the published listener comparison
+        </button>
+      )}
+      {d.markdown && (
+        <section className="study between">
+          <div>
+            <h2>Your listening results</h2>
+            <p>
+              {d.rows.filter((r) => r.label_id).length} of 20 labeled ·{" "}
+              {d.rows.filter((r) => r.blind === true).length} blind ·{" "}
+              {d.rows.filter((r) => r.blind === false).length} previously
+              exposed
+            </p>
+            <p>
+              Compare your first answers with text and audio. The table omits
+              personal notes and uploads.
+            </p>
+          </div>
+
+          <button
+            className="outline"
+            onClick={() =>
+              download("listener-agreement.md", d.markdown, "text/markdown")
+            }
+          >
+            <Download />
+            Download label table
+          </button>
+        </section>
       )}
       {d.timing && <Evidence part={d} go={go} />}
       <section>
@@ -1241,17 +1294,6 @@ function Agreement({ data, go, send }) {
                 ? "New voices · Synthetic test"
                 : "Agreement report"}
           </h2>
-          {d.markdown && (
-            <button
-              className="outline"
-              onClick={() =>
-                download("listener-agreement.md", d.markdown, "text/markdown")
-              }
-            >
-              <Download />
-              Download label table
-            </button>
-          )}
           <button
             disabled={!d.rows.length}
             className="outline"

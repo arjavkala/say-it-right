@@ -12,7 +12,7 @@ Start with the [local setup](../README.md#run-locally). The Streamlit entry poin
 | Choose the follow-up | [policy.py](../policy.py) | Compare the text baseline with the audio-assisted policy. The [evaluation](EVALUATION.md) explains each threshold. |
 | Inspect the result | [studio](../studio/) and [web](../web/) | Keep sessions separate, rank possible actions, compare labels and export results. |
 
-The queue groups Repeat, Clarify, Verify and Confirm in that order. Within each group, smaller gaps between the two highest word scores come first. General audio and failed requests appear separately. Each snapshot preserves the first valid result and its request history. The threshold experiment reuses scores. Restore P2 to return to the original comparison.
+The queue puts orders where the action or edit differs from the text baseline first. Each group ranks Repeat, Clarify, Verify and Confirm in that order. Within each group, smaller gaps between the two highest word scores come first. General audio and failed requests appear separately. Each snapshot preserves the first valid result and its request history. The threshold experiment reuses scores. Restore P2 to return to the original comparison.
 
 ## Live analysis and privacy
 
@@ -30,7 +30,7 @@ The default checkout works with saved responses. To enable live requests, copy t
 
 ## Deploy on Streamlit Community Cloud
 
-1. In [Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select `arjavkala/say-it-right`, branch `main`, entry point `app.py`. Choose Python 3.11 in Advanced settings. The compiled frontend is included.
+1. In [Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select `arjavkala/say-it-right`, branch `codex/evaluate-order-followups` for this version, entry point `app.py`. Choose Python 3.11 in Advanced settings. The compiled frontend is included.
 2. Leave secrets empty for a saved demo. To enable fresh recordings, put the four settings from [the example](../.streamlit/secrets.example.toml) in [the host's secrets panel](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management). Supply a Decisions-enabled key there. The example allows three attempts per session, 40 per process per UTC day, and 30 seconds per live request.
 3. Anyone with app access can consume the enabled budget. Restrict access for live testing. Session limits reset in a new session and shared counters reset on process restart. Use shared enforcement across workers for a durable spending limit. Remove the key to disable live inference.
 4. Verify access in a fresh browser. Play both readings, load the saved queue and inspect Agreement. If live use is authorized, upload a short permissioned clip with a blank transcript, run analysis and check all five distributions. Never include keys, real order details or private checkpoints in the URL or repository.

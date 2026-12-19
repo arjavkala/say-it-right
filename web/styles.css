@@ -2265,3 +2265,29 @@ button.play svg {
     white-space: normal;
   }
 }
+
+.publicCheck {
+  margin-top: 16px;
+}
+.publicCheck .twins {
+  margin: 16px 0;
+}
+.publicCheck article {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+.publicCheck article .between {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.publicCheck audio {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+.publicCheck a {
+  color: var(--accent);
+}

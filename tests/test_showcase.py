@@ -72,6 +72,16 @@ def test_review_hides_scores_and_locks_original_judgment():
     assert "Blind · 18 scored orders" in report["markdown"]
     assert "Previously exposed · 2 scored orders" in report["markdown"]
     assert "same line on 1, the other line on 1" in report["markdown"]
+    assert (
+        "B1 matched the listener’s action and line on 0/2 and P2 on 1/2"
+        in report["markdown"]
+    )
+    assert "Focus, Action or line" in report["markdown"]
+    assert all(
+        line.count("|") == 14
+        for line in report["markdown"].splitlines()
+        if line.startswith("|")
+    )
     assert len(report["timing"]["ms"]) == 20
     assert report["timing"]["median"] == 705.5
     assert report["timing"]["p95"] == 986
@@ -176,7 +186,7 @@ def test_published_review_link_never_shown_in_label_mode(tmp_path, monkeypatch):
     assert not s.view(False, ZERO)["published_review"]
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/REVIEW.md").write_text("test")
-    assert s.view(False, ZERO)["published_review"]
+    assert s.view(False, ZERO)["published_review"] == "test"
     event(s, "review")
     assert "published_review" not in s.view(False, ZERO)
 
@@ -209,3 +219,26 @@ def test_exploratory_checks_are_reproducible_and_do_not_affect_live_policy():
     assert part["diagnostics"]["pairs"] == results["pairs"]
     event(s, "experiment", focus=0.7, lead=0.3)
     assert "diagnostics" not in s.view(False, ZERO)["reports"]["New voices"]
+
+
+def test_public_audio_is_opt_in_isolated_and_uses_only_archived_scores():
+    s = new()
+    event(s, "reveal-demo")
+    assert "public" not in s.demo
+    event(s, "public-examples")
+    rows = s.demo["public"]
+    assert len(rows) == 8
+    assert len(s.exposed) == 10
+    human = {r["clip"]: r for r in rows if r["source"] == "Edinburgh"}
+    for normal, accent in (("1266", "3487"), ("1656", "7063")):
+        assert human[normal]["condition"] == "normal"
+        assert human[accent]["condition"] == "accent"
+        assert human[normal]["text"] == human[accent]["text"]
+        assert human[normal]["top"] == human[accent]["top"]
+        assert human[normal]["probability"] < human[accent]["probability"]
+    assert sum(r["match"] is True for r in rows) == 3
+    assert not s.view(False, ZERO)["reports"] and s.budget.used == 0
+    event(s, "review")
+    with pytest.raises(ValueError):
+        event(s, "public-examples")
+    assert "demo" not in s.view(False, ZERO)

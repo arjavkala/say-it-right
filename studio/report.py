@@ -21,6 +21,14 @@ def proposal_summary(rows, version):
         ]
         if not scored:
             continue
+        text_hits = sum(
+            r["b1"] == r["reviewer_action"]
+            and (
+                r["b1"] != "Confirm" or r["b1_edit"].split(".")[0] == r["reviewer_line"]
+            )
+            for r in scored
+        )
+        audio_hits = sum(r["action_match"] == "True" for r in scored)
         proposals = [r for r in scored if r["action"] == "Confirm"]
         same = sum(r["action_match"] == "True" for r in proposals)
         other = sum(r["reviewer_action"] == "Confirm" for r in proposals) - same
@@ -29,7 +37,9 @@ def proposal_summary(rows, version):
             for r in scored
         )
         yield (
-            f"**{group} · {len(scored)} scored orders.** {version} proposed a change "
+            f"**{group} · {len(scored)} scored orders.** "
+            f"B1 matched the listener’s action and line on {text_hits}/{len(scored)} "
+            f"and {version} on {audio_hits}/{len(scored)}. {version} proposed a change "
             f"on {len(proposals)}. The listener chose the same line on {same}, "
             f"the other line on {other} and no specific change on {len(proposals) - same - other}. "
             f"The listener proposed a change on {extra} of the remaining {len(scored) - len(proposals)}."
@@ -72,15 +82,28 @@ def table(rows):
     yield f"Previously exposed focus matches {rate('focus_match', 'False')}. Exposed action and line matches {rate('action_match', 'False')}."
     yield ""
     yield from proposal_summary(public, version)
+    yield "Agreement uses the listener’s first judgment. Confirmations must match the line. The last two result columns distinguish listener disagreements from scripted outcomes. Unclear responses count in focus agreement."
+    yield ""
     yield "Demo and holdout rows use synthetic speech. Role-play rows use authorized recordings. Targets measure question selection. No transaction outcomes were observed."
     yield ""
-    yield f"| Clip | Source | Origin | Blind | Reviewer focus | Model focus | Reviewer action and line | B1 | {version} | Target | Outcome | Exclusions |"
-    yield "|---|---|---|---|---|---|---|---|---|---|---|---|"
+    yield f"| Clip | Source | Origin | Blind | Reviewer focus | Model focus | Reviewer action and line | B1 | {version} | Target | Listener disagreement with audio | Scripted outcome | Exclusions |"
+    yield "|" + "---|" * 13
     for r in public:
 
         def join(*fields):
             return " ".join(r[k] for k in fields if r[k] and r[k] != "N/A") or "—"
 
+        differences = [
+            label
+            for field, label in (
+                ("focus_match", "Focus"),
+                ("action_match", "Action or line"),
+            )
+            if r[field] == "False"
+        ]
+        agreement = ", ".join(differences) or (
+            "None" if r["action_match"] == r["focus_match"] == "True" else "—"
+        )
         cells = [
             r["clip"],
             r["source"],
@@ -92,6 +115,7 @@ def table(rows):
             join("b1", "b1_edit"),
             join("action", "audio_edit" if "audio_edit" in r else "p1_edit"),
             r["target"],
+            agreement,
             r["outcome"],
             join("agreement_exclusion", "comparison_exclusion"),
         ]

@@ -4,7 +4,7 @@
 
 The cart has two large coffees and two small teas. The caller says, “I asked for two large teas.” Should the agent replace the coffees or resize the teas? Both changes fit the transcript. Each leaves a different pair of drinks in the cart.
 
-Say It Right helps a conversation designer at a restaurant ordering platform decide when a voice agent should propose one change and when it should offer both options. Hume Audio Decisions scores the recording. The app checks each proposal against the current order. **Every suggestion requires customer confirmation.** The demo never writes to a cart.
+A **Director of Conversational AI** at a restaurant ordering platform has to balance remakes against longer calls. Say It Right gives their conversation designer a way to review when a voice agent should propose one change and when it should offer both options. Hume Audio Decisions scores the recording. The app checks each proposal against the current order. **Every suggestion requires customer confirmation.** The demo never writes to a cart.
 
 **[1. Try the demo](#try-it-in-one-minute) → [2. Inspect the evidence](#what-changed-with-audio) → [3. Plan a pilot](docs/PILOT.md)**
 
@@ -18,7 +18,11 @@ Say It Right helps a conversation designer at a restaurant ordering platform dec
 
 1. **Demo** — Play both readings, then select **Reveal both decisions**. Look at the line each proposed basket keeps. If the customer wants only two drinks in total, neither proposal is sufficient.
 2. **Change only the cart** — Keep the audio, transcript and probabilities fixed. When neither line works with one edit, the agent asks for clarification.
-3. **Reveal all 20 results** — Compare strategies, remove a signal, hear the quantity misses and try the deadline and overlap sliders.
+3. **Neither change fits** — Walk through a caller rejecting both proposals. Ask for the whole order and read it back before confirmation.
+4. **Compare public recordings** — Hear the same words with and without emphasis in human speech. Check where the model disagrees with published listener votes on a separate synthetic set.
+5. **Reveal all 20 results** — Compare strategies, hear the quantity misses and try a response deadline. Open **Decision queue** to inspect the six questions that changed first.
+
+For a fresh recording, open **Upload & ask**. New probabilities require live scoring on the server. With a checked transcript and one of two carts, the app can also suggest a follow-up for supported coffee and tea requests.
 
 All 40 clips have saved responses. **Agreement** contains the results and any personal listening judgments. **Decision queue** is for inspecting individual cases. Neither needs a key.
 
@@ -52,7 +56,7 @@ flowchart LR
   P --> S[Propose one edit for confirmation]
 ```
 
-All 32 restaurant clips are synthetic. The [listening library](docs/ENGINEERING.md#audio-and-attribution) also includes four public human recordings from Edinburgh and four synthetic E-VOC clips with listener votes. These eight clips stay outside the ordering benchmark.
+All 32 restaurant clips are synthetic. The [listening library](docs/ENGINEERING.md#audio-and-attribution) also includes four public human recordings from Edinburgh and four synthetic E-VOC clips with listener votes. In both human pairs the same word led in both readings, even though its probability rose sharply with emphasis. The top word matched the listener plurality on 3/4 E-VOC clips. [These eight clips](docs/EVALUATION.md#public-audio-check) stay outside the ordering benchmark.
 
 ## Run locally
 

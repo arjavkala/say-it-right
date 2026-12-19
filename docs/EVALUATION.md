@@ -29,6 +29,10 @@ The correction rubric requires the exact line, field and value. A two-option cla
 
 The exact-action rubric counts six P2 wins versus B1. Both met four targets and missed ten. A useful two-option question gets zero correction credit under this rubric. P2 added four correct confirmations over P1. The sample includes only three synthetic voices from one engine, with repeated scripts and correlated turns. Six correct proposals are too few to estimate a production error rate.
 
+### What could a fixed transcript rule get right?
+
+Group the [20 turns](../fixtures/holdout.json) by transcript and cart. The previous prompt and menu stay fixed. For the coffee script, three turns each call for quantity, size, clarification and verification. For tea, three each call for product and size, one for clarification and one for verification. Even choosing the most common answer after seeing these targets, a deterministic rule with only those inputs could match at most **3 + 3 = 6 of 20** exact actions. P2 matched ten. This is a retrospective bound on this particular scoring rule. A real agent may have other context, and an open clarification could still resolve the order in one turn.
+
 ## A matched win
 
 The same voice says “When I placed my order a few minutes ago, I asked for two large teas.” The cart contains two large coffees on A and two small teas on B. B1 asks the same two-option question in both cases. P1 also clarifies because the correction scores are 32.58% and 38.12%.
@@ -80,7 +84,18 @@ The following checks revisit the saved results **after** the primary comparison.
 
 The first comparison requires two recordings. A live caller usually supplies only one. Across individual corrections the intended word ranked first on 9/12 turns, including all six size and three product targets. The model favored the product word on all three quantity targets. The policy made two correct proposals out of four corrections per voice. The six pairs share only three synthetic voices and two scripts, limiting what we can infer about new speakers.
 
-The separate public listening samples provide a smaller check. The leading word matched the published plurality on [three of four E-VOC samples](../results/live.csv). These selected clips have no cart and never contribute to the ordering results.
+## Public audio check
+
+Does the same word stand out more when a person accents it? In **Demo**, reveal the paired decisions, then choose **Compare public recordings**. The app verifies and replays the original responses for this separate exercise. The two human pairs come from the University of Edinburgh. The source filenames specify each recording condition.
+
+| Word | Normal reading | Accented reading | Increase |
+| --- | ---: | ---: | ---: |
+| pretty | [43.53%](../fixtures/audio/1266.wav) | [98.22%](../fixtures/audio/3487.wav) | 54.69 points |
+| cheap | [62.50%](../fixtures/audio/1656.wav) | [99.44%](../fixtures/audio/7063.wav) | 36.94 points |
+
+In both pairs the probability rose, but the same word also led in the normal take. A leading word alone tells a conversation designer little about whether a caller intends a correction. These examples compare two deliveries of the same sentence. They cannot establish which line to edit on an order.
+
+On four separate **synthetic E-VOC** clips the model’s leading word matched the [published listener plurality](../fixtures/manifest.json) on [three of four](../results/live.csv). On [7004](../fixtures/audio/7004.wav), four of seven votes went to “always” while the model gave “breakfast” 94.52%. Both examples of “Your order is ready for pickup” matched the plurality, once for “order” and once for “pickup.” These selected clips have no cart. All eight stay outside the ordering experiment and personal review. See [audio credits and licenses](ENGINEERING.md#audio-and-attribution).
 
 ## How sensitive are the decisions?
 

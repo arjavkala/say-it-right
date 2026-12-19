@@ -76,6 +76,15 @@ def smoke(url, directory):
         see("85.39%")
         see("76.11%")
         see("2 large teas")
+        p.get_by_text("Neither change fits", exact=True).click()
+        see("What should the full order be?")
+        click("Compare public recordings")
+        see("pretty · 98.22%")
+        expect(p.locator(".publicCheck audio")).to_have_count(8)
+        p.get_by_text("E-VOC · 3/4", exact=False).click()
+        see("7004 · Hume")
+        assert p.locator(".publicCheck audio").first.evaluate("a => a.duration > 2")
+        shot("public")
         click("Change only the cart")
         see("Ask for clarification")
         click("Restore original cart")
@@ -244,6 +253,13 @@ def smoke(url, directory):
         p.get_by_label("Assumed overlap").fill("0")
         p.get_by_label("Response deadline").fill("1000")
         see("19/20")
+        click("Decision queue")
+        expect(p.locator(".rankGroup h3")).to_have_text(
+            ["Changed from text · 6", "Same as text · 14"]
+        )
+        expect(p.locator(".rankGroup").first.locator("tbody tr")).to_have_count(6)
+        shot("changed")
+        click("Agreement")
         click("Hear a matching pair")
         expect(p.locator(".paired audio")).to_have_count(2)
         expect(p.get_by_label("Select clip")).to_have_value("53520")
@@ -318,11 +334,13 @@ def smoke(url, directory):
                 see("3 of 20 saved")
         click("Compare with Hume")
         see("What changed with audio?")
+        see("20 of 20 labeled · 17 blind · 3 previously exposed")
         with p.expect_download() as table:
             click("Download label table")
         md = Path(directory) / "listener-agreement.md"
         table.value.save_as(md)
         assert "Previously exposed focus matches 0/3" in md.read_text()
+        assert "17/17 and P2 on 13/17" in md.read_text()
         with p.expect_download() as saved:
             click("Export CSV")
         saved.value.save_as(path)

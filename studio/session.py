@@ -21,7 +21,7 @@ from candidates import CARTS, PROMPT, Turn, parse
 from policy import P2, Decision, baseline, decide
 from studio import listener, p3
 from studio.evaluate import assess, csv_report, metrics, queue, selected
-from studio.showcase import basket, example, timing
+from studio.showcase import basket, example, public_examples, timing
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "fixtures"
@@ -457,6 +457,13 @@ class Session:
             listener.start(self, e.get("checkpoint"))
         elif op == "reveal-demo" and self.mode == "Explore" and listener.cohort(self):
             self.demo = example(self, True)
+        elif (
+            op == "public-examples"
+            and self.mode == "Explore"
+            and self.demo
+            and self.demo["revealed"]
+        ):
+            self.demo["public"] = public_examples(self)
         elif op == "development":
             self.replay_development(shared)
         elif op == "holdout":
@@ -616,8 +623,11 @@ class Session:
                 "row": peer_row,
             }
         data["has_holdout"] = any(m["split"] == "Holdout" for m in self.meta.values())
+        review_file = ROOT / "docs/REVIEW.md"
         data["published_review"] = (
-            data["has_holdout"] and (ROOT / "docs/REVIEW.md").is_file()
+            review_file.read_text(encoding="utf-8")
+            if data["has_holdout"] and review_file.is_file()
+            else None
         )
         data["reports"] = {}
         # A fresh-voice test is never pooled with the development set.

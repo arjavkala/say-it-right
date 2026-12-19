@@ -269,16 +269,16 @@ export function Demo({ d, send, navigate, Player, fail }) {
               “
               {alternate
                 ? previous.text
-                : "Would you like to switch the coffees to tea, or make the small teas large?"}
+                : "Switch the coffees to teas, make the small teas large, or something else?"}
               ”
             </p>
             {!alternate && (
               <details>
                 <summary>Compare the original wording</summary>
                 <p>
-                  The demo shortens both policies’ prompts for callers. The
-                  benchmark scores the proposed action and edit. Its original
-                  text prompt was “{previous.text}”
+                  The demo uses conversational wording and lets the caller
+                  reject both options. The benchmark scores the proposed action
+                  and edit. Its original text prompt was “{previous.text}”
                 </p>
               </details>
             )}
@@ -287,6 +287,25 @@ export function Demo({ d, send, navigate, Player, fail }) {
                 ? "Two fields would have to change on either line. The cart rules override the word scores."
                 : "Both proposed baskets contain four drinks. If the caller meant only two drinks in total, neither edit is sufficient. Confirm the complete order before making any change."}
             </p>
+            {!alternate && (
+              <details className="recovery">
+                <summary>Neither change fits</summary>
+                <p>
+                  <b>Agent</b> “What should the full order be?”
+                </p>
+                <p>
+                  <b>Caller</b> “Just two large teas. Nothing else.”
+                </p>
+                <p>
+                  <b>Agent</b> “Two large teas and nothing else. Is that the
+                  whole order?”
+                </p>
+                <small>
+                  Example recovery dialogue · Discard both edits and wait for
+                  confirmation. This demo leaves the cart unchanged.
+                </small>
+              </details>
+            )}
           </section>
           <section className="nextStep between">
             <div>
@@ -317,6 +336,28 @@ export function Demo({ d, send, navigate, Player, fail }) {
               <ArrowRight />
             </button>
           </section>
+          <section className="publicCheck">
+            <h2>
+              <Headphones /> Can we hear the same cue in public audio?
+            </h2>
+            {demo.public ? (
+              <PublicAudio rows={demo.public} />
+            ) : (
+              <>
+                <p>
+                  Compare two pairs of human recordings and four synthetic clips
+                  with published listener votes. Revealing marks these eight
+                  clips as seen and leaves the order benchmark separate.
+                </p>
+                <button
+                  className="outline"
+                  onClick={() => send("public-examples")}
+                >
+                  Compare public recordings <ArrowRight />
+                </button>
+              </>
+            )}
+          </section>
         </>
       )}
       <div className="reviewInvitation between">
@@ -338,6 +379,94 @@ export function Demo({ d, send, navigate, Player, fail }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function PublicAudio({ rows }) {
+  const human = rows.filter((r) => r.source === "Edinburgh");
+  const votes = rows.filter((r) => r.source === "E-VOC");
+  return (
+    <>
+      <p>
+        Edinburgh · The same sentence, recorded twice. The highlighted word led
+        even in the normal readings. Its score rose with accent, so a leading
+        word alone is weak evidence for a correction.
+      </p>
+      <div className="grid twins">
+        {[...new Set(human.map((r) => r.text))].map((text) => (
+          <article key={text}>
+            <h3>“{text}”</h3>
+            {human
+              .filter((r) => r.text === text)
+              .map((r) => (
+                <div key={r.clip}>
+                  <div className="between">
+                    <span>
+                      {r.condition === "normal" ? "Normal" : "Accented"} ·{" "}
+                      {r.clip}
+                    </span>
+                    <strong>
+                      {r.top} · {percent(r.probability)}
+                    </strong>
+                  </div>
+                  <audio
+                    controls
+                    preload="metadata"
+                    aria-label={r.condition + " " + r.top}
+                    src={r.audio}
+                  />
+                </div>
+              ))}
+          </article>
+        ))}
+      </div>
+      <details>
+        <summary>
+          E-VOC · {votes.filter((r) => r.match).length}/{votes.length} leading
+          words matched the listener plurality
+        </summary>
+        <div className="grid twins">
+          {votes.map((r) => (
+            <article key={r.clip}>
+              <h3>“{r.text}”</h3>
+              <p>
+                {r.clip} · Hume <strong>{r.top}</strong> (
+                {percent(r.probability)}) · Listeners{" "}
+                <strong>{r.plurality}</strong>
+              </p>
+              <audio
+                controls
+                preload="metadata"
+                aria-label={"E-VOC " + r.clip}
+                src={r.audio}
+              />
+            </article>
+          ))}
+        </div>
+      </details>
+      <p>
+        These selected examples test word emphasis only. They have no shopping
+        cart or correct order action.
+      </p>
+      <small>
+        Unmodified audio · CC BY 4.0 ·{" "}
+        <a
+          href="https://doi.org/10.7488/ds/315"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Cummins &amp; Rohde
+        </a>{" "}
+        ·{" "}
+        <a
+          href="https://huggingface.co/datasets/wizzzzzzzzz/E-VOC"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Lin et al.
+        </a>
+      </small>
+    </>
   );
 }
 
