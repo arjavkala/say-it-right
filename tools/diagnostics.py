@@ -8,20 +8,7 @@ from unittest.mock import patch
 import policy
 from hume_client import Budget, Shared
 from studio.session import ROOT, Session
-
-
-def outcome(turn, scores, config=policy.P2):
-    decision = policy.decide(turn, scores, config)
-    return decision.edit.key if decision.edit else decision.action
-
-
-def focus_only(turn, scores):
-    (word, share), _, gap = policy.leaders(scores["focus"])
-    if share >= policy.P2.focus and gap >= policy.P2.lead and word in turn.words:
-        matches = [e.key for e in turn.edits if e.field == policy.field(word)]
-        if len(matches) == 1:
-            return matches[0]
-    return "Clarify"
+from tools.comparisons import compare, focus_only, outcome
 
 
 def summarize(rows, choose):
@@ -96,6 +83,7 @@ def replay():
 
     return {
         "runs": runs,
+        "study": compare(session.meta, dict(zip(runs, rows, strict=True))),
         "coverage": {
             "text": sum(covered(t, policy.baseline(t), y) for t, _, y in corrections),
             "audio": sum(

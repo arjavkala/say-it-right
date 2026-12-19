@@ -549,16 +549,256 @@ function PairCheck({ diagnostic }) {
   );
 }
 
+const signals = {
+  focus: "Word emphasis",
+  repair: "Correction",
+  query: "Question",
+  hesitate: "Hesitation",
+  clear: "Clarity",
+};
+
+function Breakdown({ study }) {
+  const [group, setGroup] = useState("field");
+  const cases = Object.values(study.predictions).filter((r) =>
+    r.target.includes("."),
+  );
+  const label = (r) =>
+    group === "field"
+      ? r.target.split(".")[1]
+      : group === "speaker"
+        ? r.speaker.split(" • ").at(-1)
+        : "Script " + r.script;
+  const names = [...new Set(cases.map(label))].sort();
+  return (
+    <details className="probe">
+      <summary>Which corrections did each strategy catch?</summary>
+      <p>
+        Each cell counts correct single proposals out of all corrections in that
+        group. Check the strategy table for wrong edits and proposals on
+        controls.
+      </p>
+      <div className="choices">
+        {["field", "speaker", "script"].map((k) => (
+          <button
+            key={k}
+            aria-pressed={k === group}
+            onClick={() => setGroup(k)}
+          >
+            {{ field: "By field", speaker: "By voice", script: "By script" }[k]}
+          </button>
+        ))}
+      </div>
+      <div className="scroll">
+        <table aria-label="Correct proposals by group">
+          <thead>
+            <tr>
+              <th>Method</th>
+              {names.map((name) => (
+                <th key={name}>{name}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Object.keys(study.methods).map((method) => (
+              <tr
+                key={method}
+                className={method === "Hume · P2" ? "reference" : ""}
+              >
+                <th scope="row">{method}</th>
+                {names.map((name) => {
+                  const matching = cases.filter((r) => label(r) === name);
+                  return (
+                    <td key={name}>
+                      {
+                        matching.filter((r) => r.methods[method] === r.target)
+                          .length
+                      }
+                      /{matching.length}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+function Study({ study, rows, go }) {
+  const [ablate, setAblate] = useState(false);
+  const table = ablate ? study.ablations : study.methods;
+  return (
+    <>
+      <details className="probe">
+        <summary>Compare strategies and remove one signal at a time</summary>
+        <p>
+          Exploratory replay of 12 corrections and 8 controls. A wrong edit can
+          steer the caller toward a different basket. A control should never
+          receive an edit. Readbacks and other actions are separate from the
+          first three columns.
+        </p>
+        <div className="choices">
+          <button aria-pressed={!ablate} onClick={() => setAblate(false)}>
+            Strategies
+          </button>
+          <button aria-pressed={ablate} onClick={() => setAblate(true)}>
+            Remove a signal
+          </button>
+        </div>
+        <div className="scroll">
+          <table
+            aria-label={ablate ? "Signal ablations" : "Follow-up strategies"}
+          >
+            <thead>
+              <tr>
+                <th>{ablate ? "Without" : "Method"}</th>
+                <th>Right edit</th>
+                <th>Wrong edit</th>
+                <th>Asked both</th>
+                <th>Control edits</th>
+                <th>{ablate ? "Changed vs P2" : "Readbacks on questions"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(table).map(([key, r]) => (
+                <tr
+                  key={key}
+                  className={key === "Hume · P2" ? "reference" : ""}
+                >
+                  <th scope="row">{signals[key] || key}</th>
+                  <td>{r.right}/12</td>
+                  <td>{r.wrong}/12</td>
+                  <td>{r.both}/12</td>
+                  <td>{r.controls}/8</td>
+                  <td>{ablate ? r.changed + "/20" : r.readbacks + "/4"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {ablate ? (
+          <p>
+            Each replay disables one check on the saved scores. Changed counts
+            include a different edit or action. A zero here says little about
+            noisier calls.
+          </p>
+        ) : (
+          <>
+            <p>
+              Qwen2.5 0.5B answered once per unique text and cart. Invalid
+              answers fell back to clarification ({study.invalid_llm_answers}
+              /2). The acoustic rule uses aligned duration, loudness and pitch.
+              Failed alignments also clarify ({study.alignment_failures}/20).
+              The margin variant requires a larger lead than any incorrect
+              acoustic proposal on the development set.
+            </p>
+            <p>
+              The focus-only rule made{" "}
+              {study.methods["Hume · focus only"].right} correct proposals. The
+              refit used two development voices to select a{" "}
+              {study.calibration.refit}% correction floor. The demo keeps the
+              original 30% floor.
+            </p>
+          </>
+        )}
+      </details>
+      <Breakdown study={study} />
+      <details className="probe">
+        <summary>Why did all three quantity corrections fail?</summary>
+        <p>
+          “Coffees” led each time. Both lines already contained coffee, so that
+          word identified neither edit. Lowering the correction floor alone
+          cannot make “two” lead. Duration, loudness and pitch together picked
+          the right line on all three, but that rule also proposed edits on{" "}
+          {study.methods["Acoustic features"].controls} of eight controls.
+        </p>
+        <div className="scroll">
+          <table aria-label="Quantity corrections">
+            <thead>
+              <tr>
+                <th>Recording</th>
+                <th>Two</th>
+                <th>Large</th>
+                <th>Coffees</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows
+                .filter((r) => r.target.includes(".quantity."))
+                .map((r) => (
+                  <tr key={r.clip}>
+                    <th scope="row">
+                      <button className="link" onClick={() => go(r.snapshot)}>
+                        Hear {r.clip}
+                      </button>
+                    </th>
+                    {["two", "large", "coffees"].map((w) => (
+                      <td key={w}>{percent(r.scores.focus[w])}</td>
+                    ))}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details className="probe">
+        <summary>What survived automatic transcription?</summary>
+        <p>
+          Whisper tiny.en transcribed each recording locally, first as recorded
+          and then with synthetic white noise. The demo itself still uses
+          reviewed text.
+        </p>
+        <div className="scroll">
+          <table aria-label="Speech recognition">
+            <thead>
+              <tr>
+                <th>Audio</th>
+                <th>Same words</th>
+                <th>Parser accepted</th>
+                <th>Same edits</th>
+                <th>Reusable Hume scores</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(study.asr).map(([mode, r]) => (
+                <tr key={mode}>
+                  <th scope="row">
+                    {mode === "clean" ? "Original" : "10 dB SNR"}
+                  </th>
+                  <td>{r.same_words}/20</td>
+                  <td>{r.supported}/20</td>
+                  <td>{r.same_edits}/20</td>
+                  <td>{r.replayable}/20</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Clean transcription retained {study.asr.clean.fallback_replay.right}{" "}
+          correct proposals. With noise, “teas” became “teams” twice. Word
+          matching ignores case and punctuation. Reusing scores requires
+          identical audio and question context. Changed requests need fresh
+          scoring to measure full system performance.
+        </p>
+      </details>
+    </>
+  );
+}
+
 export function Evidence({ part, go }) {
   const [limit, setLimit] = useState(750);
+  const [overlap, setOverlap] = useState(0);
   const { rows, timing, diagnostics } = part;
   const coverage = diagnostics?.coverage;
   const costPerTurn = ((timing.tokens / rows.length) * 0.47) / 1_000_000;
   const proposals = rows.filter((r) => r.audio_edit),
     corrections = rows.filter((r) => r.target.includes("."));
-  const onTime = rows.filter((r) => timing.ms[r.clip] <= limit);
+  const onTime = rows.filter((r) => timing.ms[r.clip] <= limit + overlap);
   const hits = rows.filter((r) =>
-    timing.ms[r.clip] <= limit ? r.audio_hit : r.b1_hit,
+    timing.ms[r.clip] <= limit + overlap ? r.audio_hit : r.b1_hit,
   );
   const miss = rows.find((r) => r.clip === "74652");
   const wait = Object.values(timing.ms).reduce((a, b) => a + b, 0);
@@ -577,21 +817,33 @@ export function Evidence({ part, go }) {
       </div>
       <div className="scoreComparison">
         <div>
-          <h3>Matching follow-ups</h3>
-          <p>Compared with the scripted targets</p>
+          <h3>Which question did we ask?</h3>
+          <p className="questionKey">
+            <span>One correct edit</span>
+            <span>Both options</span>
+          </p>
         </div>
         {["Text only", "With Hume audio"].map((name, i) => {
-          const count = rows.filter((r) => (i ? r.audio_hit : r.b1_hit)).length;
+          const count = corrections.filter((r) =>
+            i ? r.audio_hit : r.b1_hit,
+          ).length;
           return (
             <div key={name} className="scoreRow">
               <span>{name}</span>
               <div aria-hidden="true">
-                {rows.map((r, j) => (
+                {corrections.map((r, j) => (
                   <i key={r.clip} className={j < count ? "hit" : ""} />
                 ))}
               </div>
-              <b>
-                {count}/{rows.length}
+              <b
+                aria-label={
+                  count +
+                  " correct proposals and " +
+                  (corrections.length - count) +
+                  " two-option questions"
+                }
+              >
+                {count} + {corrections.length - count}
               </b>
             </div>
           );
@@ -600,8 +852,10 @@ export function Evidence({ part, go }) {
       <div className="stats">
         {[
           [
-            proposals.length + "/" + corrections.length,
-            "Corrections with a proposal",
+            corrections.filter((r) => r.action === "Clarify").length +
+              "/" +
+              corrections.length,
+            "Asked both options",
           ],
           [
             proposals.filter((r) => !r.audio_hit).length +
@@ -611,8 +865,9 @@ export function Evidence({ part, go }) {
           ],
           [pairCount, "Both readings correct"],
           [
-            rows.filter((r) => r.action === "Clarify").length + "/20",
-            "Clarifications",
+            rows.filter((r) => r.target === "Verify" && r.audio_hit).length +
+              "/4",
+            "Questions read back",
           ],
         ].map(([n, k]) => (
           <article key={k}>
@@ -630,7 +885,9 @@ export function Evidence({ part, go }) {
         )}
         Text offered both options. Audio narrowed six corrections to one correct
         proposal. Either question could work in one reply. We did not measure
-        checkout accuracy or time saved.
+        checkout accuracy or time saved. The targets reflect intended synthetic
+        readings on two familiar scripts. No independent listener judged these
+        outcomes.
       </p>
       <div className="grid findings">
         <div>
@@ -666,20 +923,36 @@ export function Evidence({ part, go }) {
               onChange={(e) => setLimit(+e.target.value)}
             />
           </label>
+          <label className="between">
+            Assumed overlap <strong>{overlap} ms</strong>
+            <input
+              aria-label="Assumed overlap"
+              type="range"
+              min="0"
+              max="700"
+              step="50"
+              value={overlap}
+              onChange={(e) => setOverlap(+e.target.value)}
+            />
+          </label>
           <p aria-live="polite">
             <strong>{onTime.length}/20</strong> in time ·{" "}
             <strong>{onTime.filter((r) => r.audio_edit).length}/6</strong>{" "}
             proposals kept · <strong>{hits.length}/20</strong> exact targets
           </p>
           <small>
-            Simulation using logged request times. Late answers use text. Median{" "}
-            {timing.median} ms · p95 {timing.p95} ms ·{" "}
-            {timing.tokens.toLocaleString("en-US")} input tokens.
+            Late answers use text. Overlap simulates work in parallel after the
+            words are available. All 20 turns are ambiguous, so filtering by
+            ambiguity skips none. Median {timing.median} ms · p95 {timing.p95}{" "}
+            ms · {timing.tokens.toLocaleString("en-US")} input tokens.
           </small>
         </div>
       </div>
       {diagnostics && (
         <>
+          {diagnostics.study && (
+            <Study study={diagnostics.study} rows={rows} go={go} />
+          )}
           <PairCheck diagnostic={diagnostics} />
           <ThresholdCheck diagnostic={diagnostics} />
         </>
@@ -707,6 +980,7 @@ export function Evidence({ part, go }) {
           average to offset that wait. Actual call latency depends on the
           integration.
         </p>
+        <h3>What to measure in a pilot</h3>
         <p>
           First measure how often a real order fits two plausible edits. In a
           controlled trial, compare a concise two-option question with

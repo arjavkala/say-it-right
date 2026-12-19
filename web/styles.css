@@ -1682,18 +1682,32 @@ button.play svg {
 }
 .scoreRow > div {
   display: grid;
-  grid-template-columns: repeat(20, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 3px;
 }
 .scoreRow i {
   border-radius: 3px;
   height: 16px;
-  background: #474443;
 }
-.scoreRow .hit {
-  background: #e4d8c6;
+.questionKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
-.scoreRow:last-child .hit {
+.questionKey span::before {
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.scoreRow i,
+.questionKey span::before {
+  background: #ada59c;
+}
+.scoreRow .hit,
+.questionKey span:first-child::before {
   background: #ccadf7;
 }
 @media (max-width: 1080px) {
@@ -2198,6 +2212,7 @@ button.play svg {
 .probe tr:has(td) {
   cursor: default;
 }
+.probe .reference > *,
 .probe .original > * {
   background: var(--soft);
   color: var(--accent);

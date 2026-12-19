@@ -1,0 +1,5 @@
+-r requirements.txt
+pocketsphinx==5.0.4
+scipy==1.16.3
+torch==2.9.1
+transformers==4.57.3

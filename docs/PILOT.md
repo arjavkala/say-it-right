@@ -20,6 +20,8 @@ The [request log](../results/p2-requests.csv) contains 20 successful calls and 1
 | 750 ms | 11/20 | 3/6 | 7/20 |
 | 1,000 ms | 19/20 | 6/6 | 10/20 |
 
+At a fixed **750 ms** response budget, overlapping 100 ms of fallback preparation with scoring would leave 14/20 requests ready and retain 5/6 proposals. With 250 ms of overlap those counts become 19/20 and 6/6. The simulator adds assumed overlap to the available scoring window. The question builder needs the spoken words, so work before a usable transcript is available cannot automatically count toward overlap. A provisional ASR integration must discard requests whose words change. Every archived turn has two edits, so an ambiguity-only filter would skip 0/20 here.
+
 If all 20 requests are additive and uncapped, the wait totals 15.108 seconds. Six changed questions would need to save 2.518 seconds each downstream on average to break even on time alone. This scenario excludes turn detection, speech recognition, synthesis and concurrent work. It does not establish savings.
 
 ## What would pay for the service?
@@ -45,3 +47,20 @@ Compute net time after waiting for the model. Count labor once if the remake est
 4. Version the questions and rules, deduplicate compatible requests and cap concurrency. Recheck low-risk cases at random. Multiple workers need a shared limiter. The app's deadline slider is an offline simulation.
 
 Before using customer calls, document permission for recording and processing, restrict access to the review team, remove unnecessary identifiers and set deletion dates for audio, transcripts and exports. Confirm provider retention settings separately. [Hume's run records](https://dev.hume.ai/audio-decisions/reference/runs/get) can include the submitted context and questions.
+
+## Analyze a completed trial
+
+Use a single de-identified row for every randomized eligible order, including abandoned, timed-out and unresolved cases. Record the actual assigned arm even if the agent fell back to text. Generate the CSV header and run the local aggregator after filling it in.
+
+```sh
+mkdir -p private
+.venv/bin/python -m tools.pilot --template > private/orders-template.csv
+.venv/bin/python -m tools.pilot --orders private/orders.csv
+```
+
+- Use a unique opaque `order_id` and `arm` of `text` or `audio`. Do not include names, recordings or transcripts.
+- Count all agent `followups` from the ambiguous request through resolution or termination. Set `checkout_correct` to 1, 0 or `unknown` from an independent basket check. Use 0 or 1 for each other flag, including `later_correction` after the first follow-up and `misaccepted` for a wrong proposal the caller accepted.
+- Measure `elapsed_ms` from end of caller speech to start of the first response, or to termination if no response. Enter nonnegative handling, inference and rework costs in one currency without double counting.
+- The primary rate counts exactly one follow-up, correct checkout and no later correction over **all eligible orders**. Unknown outcomes remain in the denominator and have their own count. Cost per correct checkout divides the entire arm’s cost by confirmed correct checkouts, including multi-turn resolutions. It is undefined when none succeeded.
+
+The CLI reports descriptive results by arm. It cannot validate randomization, measure counterfactual savings or replace a powered analysis. No customer records ship with this repository.

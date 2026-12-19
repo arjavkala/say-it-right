@@ -1,0 +1,688 @@
+{
+  "model": [
+    "openai/whisper-tiny.en",
+    "87c7102498dcde7456f24cfd30239ca606ed9063"
+  ],
+  "recordings": {
+    "7402": {
+      "sha256": "195a139b68ba5df367241e3c0697ad6ecf482783624b93c10550ebe77be00a0c",
+      "features": {
+        "two": [
+          0.03937,
+          0.94165,
+          1.0833
+        ],
+        "large": [
+          0.11062,
+          1.13882,
+          1.01804
+        ],
+        "coffees": [
+          0.16875,
+          0.48573,
+          1.1118
+        ]
+      }
+    },
+    "7143": {
+      "sha256": "bdf9bae097d0e83c58c7caac1ff8b5558b75b83125652030e21aca1d460107be",
+      "features": {
+        "two": [
+          0.06024,
+          1.10921,
+          1.30303
+        ],
+        "large": [
+          0.07342,
+          1.08731,
+          0.94505
+        ],
+        "coffees": [
+          0.16378,
+          0.50041,
+          1.13158
+        ]
+      }
+    },
+    "2840": {
+      "sha256": "b557f903ff57b4eb53e9a3a6d2e78f5b74237d11f5dcf87f4da1820508ded500",
+      "features": {
+        "two": [
+          0.07364,
+          1.15364,
+          1.3024
+        ],
+        "large": [
+          0.09878,
+          1.10211,
+          0.95455
+        ],
+        "coffees": [
+          0.15769,
+          0.56074,
+          1.07692
+        ]
+      }
+    },
+    "1542": {
+      "sha256": "0fbd6a0e1780f972f8e2f802a78ff262bfa1dc1ae036bcd3ed9b0eaf24c7288e",
+      "features": {
+        "two": [
+          0.0631,
+          1.04689,
+          1.26866
+        ],
+        "large": [
+          0.10998,
+          1.14963,
+          0.95506
+        ],
+        "coffees": [
+          0.15986,
+          0.56034,
+          1.1039
+        ]
+      }
+    },
+    "1553": {
+      "sha256": "3f6db1cd4e9b6ce560261ca37c10a85dd76332e3ed14bf8d0e9a7a2569aadd6b",
+      "features": {
+        "two": [
+          0.04142,
+          0.97463,
+          1.01867
+        ],
+        "large": [
+          0.08471,
+          0.99329,
+          0.9011
+        ],
+        "teas": [
+          0.13931,
+          0.63076,
+          1.15493
+        ]
+      }
+    },
+    "1253": {
+      "sha256": "99e8696b5d015d90fc6441f54ad83244159f5657cbb2e8bee2a65e230c847a2c",
+      "features": {
+        "two": [
+          0.0465,
+          0.96876,
+          1.01891
+        ],
+        "large": [
+          0.10975,
+          1.03616,
+          0.94186
+        ],
+        "teas": [
+          0.11272,
+          0.50083,
+          1.19118
+        ]
+      }
+    },
+    "1004": {
+      "sha256": "266e420f2f1067aeee3c5547aee136f03dcd3bf73dc256d28b3dded856946408",
+      "features": {
+        "two": [
+          0.04102,
+          0.57456,
+          1.06478
+        ],
+        "large": [
+          0.10742,
+          1.03102,
+          0.94595
+        ],
+        "coffees": [
+          0.17188,
+          0.52187,
+          1.02941
+        ]
+      }
+    },
+    "8740": {
+      "sha256": "d0689b64fd2484f1ebbbf44373793e0f749c304dc55ca69efc384ee6c8b1c315",
+      "features": {
+        "two": [
+          0.06106,
+          0.74568,
+          1.30189
+        ],
+        "large": [
+          0.07287,
+          0.94639,
+          0.98571
+        ],
+        "coffees": [
+          0.16689,
+          0.55339,
+          1.12655
+        ]
+      }
+    },
+    "8096": {
+      "sha256": "c40f4439e7d855e6c7e548bf186c128b4bfaa928f579fb68c8a02e78dd2e1bf7",
+      "features": {
+        "two": [
+          0.0603,
+          0.76618,
+          1.35577
+        ],
+        "large": [
+          0.09725,
+          1.01507,
+          0.98601
+        ],
+        "coffees": [
+          0.16922,
+          0.6125,
+          0.91858
+        ]
+      }
+    },
+    "2439": {
+      "sha256": "5213ac1d4634682ea9042880c81a7bc86114839bf833b24bc4f3565d3102d7a2",
+      "features": {
+        "two": [
+          0.0608,
+          0.7476,
+          1.33654
+        ],
+        "large": [
+          0.09218,
+          1.02604,
+          0.98934
+        ],
+        "coffees": [
+          0.16841,
+          0.61851,
+          0.9344
+        ]
+      }
+    },
+    "4985": {
+      "sha256": "9cea8dc804df18acf2cba15bb1cb2e9f909b23191b62ad5b65985ef1bf38c6e4",
+      "features": {
+        "two": [
+          0.0433,
+          0.63288,
+          1.03759
+        ],
+        "large": [
+          0.08471,
+          1.10317,
+          0.97872
+        ],
+        "teas": [
+          0.14872,
+          0.48473,
+          0.91391
+        ]
+      }
+    },
+    "6488": {
+      "sha256": "b7f6db01f56b294c47e9161d7922d28ed967a0878dcca7ccbd3ed4b1f37ca103",
+      "features": {
+        "two": [
+          0.04051,
+          0.62914,
+          1.06923
+        ],
+        "large": [
+          0.11381,
+          1.2044,
+          0.92053
+        ],
+        "teas": [
+          0.11381,
+          0.45462,
+          1.00583
+        ]
+      }
+    },
+    "74652": {
+      "sha256": "961113aa4f2e1e990c216237f3198578e5d3703a277d421d4970294330ec4a69",
+      "features": {
+        "two": [
+          0.0441,
+          0.81174,
+          0.94933
+        ],
+        "large": [
+          0.1078,
+          0.82658,
+          0.80786
+        ],
+        "teas": [
+          0.09963,
+          0.35639,
+          0.6732
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teas."
+    },
+    "39408": {
+      "sha256": "d22e01afaa695b84308ebccac36c20962295852115c5e9db2b7497a91eee74e8",
+      "features": {
+        "two": [
+          0.03706,
+          0.87993,
+          0.97836
+        ],
+        "large": [
+          0.10931,
+          1.11828,
+          0.9717
+        ],
+        "coffees": [
+          0.15934,
+          0.66174,
+          0.77155
+        ]
+      },
+      "clean": "And just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "And just to make sure we get the order right, I ask for two large coffees."
+    },
+    "17480": {
+      "sha256": "22bc8c5533814c0894bb420f6660b469246e663108f337155172c1a4426c9b82",
+      "features": {
+        "two": [
+          0.06989,
+          1.18774,
+          1.03
+        ],
+        "large": [
+          0.0767,
+          0.8929,
+          0.81746
+        ],
+        "coffees": [
+          0.13977,
+          0.39512,
+          0.67323
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I ask for two large coffees."
+    },
+    "47001": {
+      "sha256": "44928519963878a210709a0bc3ea50254a2fb5c1acc7cc540c9399b2ba552430",
+      "features": {
+        "two": [
+          0.05442,
+          0.87311,
+          1.19118
+        ],
+        "large": [
+          0.11236,
+          1.09153,
+          0.9759
+        ],
+        "coffees": [
+          0.1573,
+          0.38362,
+          1.02532
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I asked for two large coffins."
+    },
+    "62470": {
+      "sha256": "33da1a98d49bdda9f6ac0e148b747430a3f7b6a1ec2a1a152f4b75362da91f8c",
+      "features": {
+        "two": [
+          0.03729,
+          1.03548,
+          1.0873
+        ],
+        "large": [
+          0.08345,
+          0.94145,
+          0.9759
+        ],
+        "teas": [
+          0.14205,
+          0.54743,
+          1.06579
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teams."
+    },
+    "72739": {
+      "sha256": "af31a8161ae1bb22858c3f62bd1e98556f722c2552abaf40700d9372c91f0b37",
+      "features": {
+        "two": [
+          0.05654,
+          0.94174,
+          1.2875
+        ],
+        "large": [
+          0.11491,
+          1.13167,
+          0.99038
+        ],
+        "coffees": [
+          0.16415,
+          0.6595,
+          0.73571
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I ask for two large coffees."
+    },
+    "77534": {
+      "sha256": "f72b3d4c6104db98a64feec971cf23d0d3f7b1a5a031f93934885e8ba9732ba4",
+      "features": {
+        "two": [
+          0.07198,
+          1.03411,
+          1.2963
+        ],
+        "large": [
+          0.10534,
+          1.07876,
+          0.97222
+        ],
+        "teas": [
+          0.12992,
+          0.72155,
+          0.71429
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teams."
+    },
+    "77621": {
+      "sha256": "b77d6c78095f5ccf324e39392db02d46cdf6373517135dbfcf009969e28ab616",
+      "features": {
+        "two": [
+          0.04115,
+          1.00473,
+          1.12329
+        ],
+        "large": [
+          0.11271,
+          0.84744,
+          0.95349
+        ],
+        "teas": [
+          0.10902,
+          0.38156,
+          1.09333
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two water's taste."
+    },
+    "46364": {
+      "sha256": "500a6ff3134d997eb6a7e7ea36adced64884e03ce7dcfd81deb0724ff50e18f9",
+      "features": {
+        "two": [
+          0.06671,
+          1.03086,
+          1.3
+        ],
+        "large": [
+          0.09555,
+          1.10627,
+          0.98113
+        ],
+        "coffees": [
+          0.16406,
+          0.65289,
+          0.75912
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I ask for two large coffees."
+    },
+    "86072": {
+      "sha256": "97ee1a197c2b001cf1db3a5a16db3c6337af57833a9eaf119aa6cc14e2ef7cb5",
+      "features": {
+        "two": [
+          0.06597,
+          1.0131,
+          1.20007
+        ],
+        "large": [
+          0.09896,
+          1.05878,
+          0.9878
+        ],
+        "coffees": [
+          0.15799,
+          0.37727,
+          1.02532
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "just to make sure we get the order right. I asked for two large coffees."
+    },
+    "53520": {
+      "sha256": "1dfa678f5950b4b87adb06bf9c68a1102375e9bfd6c0ad0c54532a6b0a0f9592",
+      "features": {
+        "two": [
+          0.03258,
+          0.88172,
+          1.1954
+        ],
+        "large": [
+          0.08687,
+          1.08405,
+          0.98113
+        ],
+        "teas": [
+          0.14117,
+          0.73937,
+          0.71738
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teas."
+    },
+    "87481": {
+      "sha256": "c38df8c5875458e7424ecc940e163457e7f14698c924d24e4421ca571fab8e2b",
+      "features": {
+        "two": [
+          0.0735,
+          1.16636,
+          1.18861
+        ],
+        "large": [
+          0.0931,
+          0.96457,
+          0.85246
+        ],
+        "coffees": [
+          0.14209,
+          0.40531,
+          0.73759
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I ask for two large coffees."
+    },
+    "53958": {
+      "sha256": "0b36816c32659cb531cd437c67c5678aa1c1377e5c11948679929c03cb638456",
+      "features": {
+        "two": [
+          0.04327,
+          1.01259,
+          1.16205
+        ],
+        "large": [
+          0.11178,
+          1.06516,
+          0.94545
+        ],
+        "teas": [
+          0.11178,
+          0.68688,
+          0.73254
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teas."
+    },
+    "56617": {
+      "sha256": "9b0dc0a0d013520c71557b9706f26cef63b5dea22af230b15813a6e46445f741",
+      "features": {
+        "two": [
+          0.04439,
+          1.04774,
+          1.10959
+        ],
+        "large": [
+          0.11541,
+          0.99994,
+          0.95294
+        ],
+        "coffees": [
+          0.15092,
+          0.36057,
+          1.06579
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "just to make sure we get the order right. I asked for two large coffins."
+    },
+    "88965": {
+      "sha256": "e55f6a7dfbeaedc3e03398a7a8d170e8cbf3a0449eb68a6a0eb6773e68e7635f",
+      "features": {
+        "two": [
+          0.07102,
+          1.0237,
+          1.3125
+        ],
+        "large": [
+          0.11364,
+          1.08782,
+          0.99057
+        ],
+        "teas": [
+          0.13672,
+          0.71057,
+          0.71429
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large T's.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teas."
+    },
+    "89525": {
+      "sha256": "12a484753d392f1f0e94d1f23bff7faff74c46f0e1f8aa2c445775558cc1a3c6",
+      "features": {
+        "two": [
+          0.04276,
+          0.84608,
+          0.92727
+        ],
+        "large": [
+          0.07895,
+          0.86254,
+          0.80001
+        ],
+        "teas": [
+          0.12993,
+          0.4231,
+          0.7234
+        ]
+      },
+      "clean": "When I placed my order a few minutes ago, I asked for two large teas.",
+      "noisy": "When I placed my order a few minutes ago, I asked for two large teas."
+    },
+    "54652": {
+      "sha256": "3cfa0c46312e4eadfccb50c00a8f980444dca9e3a2c23b69708de1ee1090c67f",
+      "features": {
+        "two": [
+          0.06262,
+          0.97713,
+          1.19118
+        ],
+        "large": [
+          0.08051,
+          1.05636,
+          0.9939
+        ],
+        "coffees": [
+          0.15375,
+          0.35359,
+          1.0452
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "just to make sure we get the order right. I asked for two large coffees."
+    },
+    "88190": {
+      "sha256": "f1bad74ccd76dfcac898c20690a87c9205496bd8d5ff3539d59d2ed38ad06606",
+      "features": {
+        "two": [
+          0.04215,
+          0.89251,
+          0.9633
+        ],
+        "large": [
+          0.10623,
+          0.93553,
+          0.85366
+        ],
+        "coffees": [
+          0.13995,
+          0.38443,
+          0.69314
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I asked for two large coffees."
+    },
+    "83399": {
+      "sha256": "bce865c661ee53dbca031b0392e218257d76293c7ea6360dd6c76171c1833791",
+      "features": {
+        "two": [
+          0.0525,
+          0.87657,
+          1.2875
+        ],
+        "large": [
+          0.08625,
+          1.11463,
+          0.96262
+        ],
+        "coffees": [
+          0.15937,
+          0.66111,
+          0.76296
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "And just to make sure we get the order right, I ask for two large coffees."
+    },
+    "79174": {
+      "sha256": "365eed83fc196d7311f5c0b77a206c8aa96e81440bb4429a4737a7046bddbc49",
+      "features": {
+        "two": [
+          0.07519,
+          1.20214,
+          1.16667
+        ],
+        "large": [
+          0.08799,
+          0.93145,
+          0.84339
+        ],
+        "coffees": [
+          0.14078,
+          0.39345,
+          0.74483
+        ]
+      },
+      "clean": "Just to make sure we get the order right, I asked for two large coffees.",
+      "noisy": "Just to make sure we get the order right, I asked for two large coffees."
+    }
+  }
+}
