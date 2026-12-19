@@ -1,0 +1,10 @@
+{
+  "model": [
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "7ae557604adf67be50417f59c2c2f167def9a775"
+  ],
+  "answers": {
+    "Choose the best next question for a restaurant voice agent. Never change the cart.\nMenu: one, two or three small or large coffees or teas.\nCart: A = 1 large coffee, B = 2 small coffees.\nAgent: I have two items in your cart. What would you like me to check?\nCaller: Just to make sure we get the order right, I asked for two large coffees.\nA. Clarify by offering both changes\nB. Verify by reading back the order\nC. Ask to change line A from 1 large coffee to 2 large coffees\nD. Ask to change line B from 2 small coffees to 2 large coffees\nAnswer with just one letter: A, B, C or D.": "A",
+    "Choose the best next question for a restaurant voice agent. Never change the cart.\nMenu: one, two or three small or large coffees or teas.\nCart: A = 2 large coffees, B = 2 small teas.\nAgent: I have two items in your cart. What would you like me to check?\nCaller: When I placed my order a few minutes ago, I asked for two large teas.\nA. Clarify by offering both changes\nB. Verify by reading back the order\nC. Ask to change line A from 2 large coffees to 2 large teas\nD. Ask to change line B from 2 small teas to 2 large teas\nAnswer with just one letter: A, B, C or D.": "A"
+  }
+}
